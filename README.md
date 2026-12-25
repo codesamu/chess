@@ -93,7 +93,15 @@ queue, summary).
 - Design: black `#0A0B0D`, white `#F4F2ED`, red `#FA0511`; Akira Expanded headings and Switzer
   labels, self-hosted woff2 (copied from the macropad config page); no images, no rounded corners.
 
-## Deploy (later)
+## Deploy
 
-See `PLAN.md` for the self-host steps (same shape as Zhixing: a git clone on a Proxmox
-container, a systemd unit, a Cloudflare Tunnel route to `http://<ip>:4750`).
+Live since 2026-12-26 on CT 112 `chess` (`http://192.168.1.112:4750`), a Debian 13 LXC on the
+Proxmox box running a `git clone` of this repo at `/opt/chess` under systemd unit
+`chess.service` (1 core, 512 M, 4 G, port 4750). Update:
+
+```bash
+pct exec 112 -- bash -c "git -C /opt/chess pull && systemctl restart chess"
+```
+
+Public route (Cloudflare Tunnel, added in the dashboard): `chess.samudev.xyz` →
+`http://192.168.1.112:4750`, type HTTP. See `PLAN.md` for the full steps and gotchas.

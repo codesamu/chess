@@ -29,7 +29,9 @@
 
 ## Next (v2)
 
-1. **Self-host** (below) so the app is reachable from a phone at the board.
+1. ~~**Self-host**~~ — done 2026-12-26: CT 112 `chess` at `http://192.168.1.112:4750`, unit
+   `chess.service`. Tunnel route `chess.samudev.xyz` is added by the user in the Cloudflare
+   dashboard.
 2. **More puzzles** — aim 40–60, add mate-in-2 packs, "hanging piece" and "double attack"
    themes, and a "puzzle of the day" on Today.
 3. **More London depth** — a line against the ...Qb6 reply (the one tricky move), plus an
