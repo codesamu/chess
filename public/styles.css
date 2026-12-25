@@ -26,8 +26,8 @@
   --line-dim: #33353A;
   --red: #FA0511;
   --red-dark: #B0040D;
-  --sq-light: #EDE8DE;
-  --sq-dark: #1B1B1D;
+  --sq-light: #EBECD0;
+  --sq-dark: #739552;
   --font-display: "Akira Expanded", "Arial Black", Impact, sans-serif;
   --font-body: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -263,6 +263,8 @@ code, .mono, .num { font-family: var(--font-mono); }
 .loading { font-family: var(--font-mono); color: var(--muted); padding: 30px 0; }
 
 /* ── board ─────────────────────────────────────────────────── */
+/* Chess.com look: green/cream squares, SVG pieces, yellow last-move and selection,
+   dark dots for legal moves and a ring around a capturable piece. */
 .board-wrap { width: 100%; max-width: 600px; }
 .board {
   position: relative;
@@ -270,9 +272,13 @@ code, .mono, .num { font-family: var(--font-mono); }
   grid-template-columns: repeat(8, 1fr);
   aspect-ratio: 1 / 1;
   width: 100%;
-  border: 3px solid var(--ink);
-  box-shadow: 8px 8px 0 var(--red);
+  border: 2px solid #1F2418;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--sq-light);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
   user-select: none;
+  -webkit-user-select: none;
   touch-action: manipulation;
   container-type: inline-size;
 }
@@ -284,44 +290,47 @@ code, .mono, .num { font-family: var(--font-mono); }
   min-width: 0;
   aspect-ratio: 1 / 1;
 }
-.sq.light { background: var(--sq-light); }
-.sq.dark { background: var(--sq-dark); }
+.sq.light { background-color: #EBECD0; }
+.sq.dark { background-color: #739552; }
 .sq.static { cursor: default; }
 .piece {
-  font-family: "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif;
-  font-size: min(6.4vw, 44px);
-  font-size: 9.6cqw;
-  line-height: 1;
+  display: block;
+  width: 93%; height: 93%;
+  max-width: none;
+  object-fit: contain;
   pointer-events: none;
-  transform: translateY(-1px);
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
 }
-.piece.w { color: #ffffff; -webkit-text-stroke: 1.5px #000; text-shadow: 0 0 1px #000; }
-.piece.b { color: #000000; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 0 1px #fff; }
 .sq.last::before {
   content: ""; position: absolute; inset: 0;
-  border: 3px solid var(--red); pointer-events: none;
+  background: rgba(255, 255, 51, 0.5); pointer-events: none;
 }
 .sq.selected::after {
   content: ""; position: absolute; inset: 0;
-  border: 4px solid var(--red); background: rgba(250, 5, 17, 0.28); pointer-events: none;
+  background: rgba(255, 200, 10, 0.55); pointer-events: none;
 }
-.sq.check { background: var(--red) !important; }
 .sq.target::after {
-  content: ""; position: absolute; width: 28%; height: 28%; left: 36%; top: 36%;
-  border-radius: 50%; background: var(--red); pointer-events: none;
+  content: ""; position: absolute; width: 30%; height: 30%; left: 35%; top: 35%;
+  border-radius: 50%; background: rgba(20, 20, 20, 0.2); pointer-events: none;
 }
 .sq.capture::after {
-  content: ""; position: absolute; inset: 4%; border: 4px solid var(--red); border-radius: 50%; pointer-events: none;
+  content: ""; position: absolute; inset: 1%;
+  border-radius: 50%; border: 4px solid rgba(20, 20, 20, 0.18);
+  border-width: 1.05cqw;
+  pointer-events: none;
 }
-.sq.hint::after {
-  content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--red); opacity: 0.6; pointer-events: none;
+.sq.check {
+  background-image: radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.95) 0%, rgba(255, 0, 0, 0.72) 30%, rgba(255, 0, 0, 0) 68%);
 }
+.sq.hint { box-shadow: inset 0 0 0 4px rgba(250, 5, 17, 0.85); }
 .sq .cf, .sq .cr {
-  position: absolute; font-family: var(--font-mono); font-size: 9px; line-height: 1;
-  pointer-events: none; opacity: 0.75;
+  position: absolute; font-family: var(--font-body); font-weight: 800;
+  font-size: 10px; font-size: 2.2cqw; line-height: 1; pointer-events: none;
 }
-.sq.light .cf, .sq.light .cr { color: #1B1B1D; }
-.sq.dark .cf, .sq.dark .cr { color: #EDE8DE; }
+.sq.light .cf, .sq.light .cr { color: #739552; }
+.sq.dark .cf, .sq.dark .cr { color: #EBECD0; }
 .sq .cf { right: 3px; bottom: 2px; }
 .sq .cr { left: 3px; top: 2px; }
 .board.bad { animation: shake 0.22s linear; }
@@ -332,17 +341,20 @@ code, .mono, .num { font-family: var(--font-mono); }
 }
 .board-promo {
   position: absolute; inset: 0; display: grid; place-items: center;
-  background: rgba(10, 11, 13, 0.86); z-index: 5;
+  background: rgba(0, 0, 0, 0.55); z-index: 5;
 }
-.promo-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 12px; }
+.promo-row {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 12px;
+  background: #EBECD0; border-radius: 6px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
 .promo-btn {
-  width: 64px; height: 64px; display: grid; place-items: center;
-  background: var(--sq-light); border: 3px solid var(--ink); cursor: pointer;
-  font-family: "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", serif; font-size: 42px; line-height: 1;
-  color: #000; box-shadow: 4px 4px 0 var(--red);
+  width: 68px; height: 68px; padding: 0;
+  display: grid; place-items: center;
+  background: #F6F5EC; border: 2px solid #739552; border-radius: 4px; cursor: pointer;
 }
-.promo-btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--red); }
-.promo-btn.w { color: #fff; -webkit-text-stroke: 1.5px #000; }
+.promo-btn:hover { background: #FFFFFF; border-color: #4F7A36; }
+.promo-btn .piece { width: 88%; height: 88%; }
+
 
 /* ── game layout ───────────────────────────────────────────── */
 .game-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 28px; align-items: start; }

@@ -4,7 +4,12 @@
 
 import { legalMoves, pieceColor, pieceType, squareName, findKing, inCheck } from './chess/engine.js';
 
-const GLYPH = { 1: '\u265F', 2: '\u265E', 3: '\u265D', 4: '\u265C', 5: '\u265B', 6: '\u265A' };
+// SVG piece images (cburnett set, CC BY-SA 3.0) instead of Unicode glyphs: glyphs
+// come from whatever symbol font the device has, and on some devices they are tiny,
+// hollow or missing, so a piece can be almost invisible.
+const PIECE_CODE = { 1: 'P', 2: 'N', 3: 'B', 4: 'R', 5: 'Q', 6: 'K' };
+const PIECE_NAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen', 6: 'king' };
+const pieceSrc = (color, type) => `/pieces/cburnett/${color}${PIECE_CODE[type]}.svg`;
 
 export class Board {
   constructor(host, { onMove, orientation = 'w' } = {}) {
@@ -129,7 +134,13 @@ export class Board {
       }
       const kids = [];
       if (piece) {
-        kids.push(h('span', { class: `piece ${pieceColor(piece)}`, 'aria-hidden': 'true' }, GLYPH[pieceType(piece)]));
+        kids.push(h('img', {
+          class: 'piece',
+          src: pieceSrc(pieceColor(piece), pieceType(piece)),
+          alt: '',
+          draggable: 'false',
+          'aria-hidden': 'true'
+        }));
       }
       const name = squareName(sq);
       if (row === 7) kids.push(h('span', { class: 'cf' }, name[0]));
@@ -149,10 +160,15 @@ export class Board {
         ...[5, 4, 3, 2].map((t) =>
           h('button', {
             type: 'button',
-            class: `promo-btn ${this.promo.color}`,
+            class: 'promo-btn',
             dataset: { promo: String(t) },
-            'aria-label': 'Promote'
-          }, GLYPH[t])
+            'aria-label': `Promote to ${PIECE_NAME[t]}`
+          }, h('img', {
+            class: 'piece',
+            src: pieceSrc(this.promo.color, t),
+            alt: '',
+            draggable: 'false'
+          }))
         )
       );
       this.el.append(h('div', { class: 'board-promo' }, row));

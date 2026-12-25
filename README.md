@@ -91,7 +91,10 @@ queue, summary).
 - Passphrase rate limiting is in memory (8 failures / IP / 10 min). Put it behind the tunnel or
   a reverse proxy if you expose it.
 - Design: black `#0A0B0D`, white `#F4F2ED`, red `#FA0511`; Akira Expanded headings and Switzer
-  labels, self-hosted woff2 (copied from the macropad config page); no images, no rounded corners.
+  labels, self-hosted woff2 (copied from the macropad config page). The board is the
+  chess.com-style exception: green/cream squares (`#EBECD0` / `#739552`), yellow last-move
+  and selection, SVG pieces from the **cburnett** set by Colin Burnett (CC BY-SA 3.0,
+  `public/pieces/cburnett/`, taken from lichess). No other images, no rounded corners.
 
 ## Deploy
 
