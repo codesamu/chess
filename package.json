@@ -1,0 +1,16 @@
+{
+  "name": "chess",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A single-user, local-first chess learning platform: bot play, London System course, tactics trainer, chess clock and a 500-to-1200 study plan.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "icons": "node scripts/icons.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}

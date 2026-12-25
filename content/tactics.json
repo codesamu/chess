@@ -1,0 +1,145 @@
+{
+  "themes": [
+    { "id": "mate", "name": "Checkmate", "def": "The king is attacked and has no legal escape: no square, no capture of the attacker, no block." },
+    { "id": "back-rank", "name": "Back-rank mate", "def": "The enemy king is trapped on the back rank by its own pawns. A rook or queen arrives on the 8th rank and it is over." },
+    { "id": "fork", "name": "Fork", "def": "One piece attacks two enemy pieces at once. The opponent can save only one, so you win the other." },
+    { "id": "pin", "name": "Pin", "def": "A piece cannot move because a more valuable piece (often the king) stands behind it." },
+    { "id": "skewer", "name": "Skewer", "def": "The enemy king (or valuable piece) is in front and must move, exposing the piece behind it to capture." },
+    { "id": "smothered", "name": "Smothered mate", "def": "A knight gives check to a king that is boxed in by its own pieces." },
+    { "id": "deflection", "name": "Deflection", "def": "A sacrifice or threat pulls a defender away from the square it must guard." }
+  ],
+  "puzzles": [
+    {
+      "id": "t01",
+      "title": "Back-rank rook",
+      "fen": "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1",
+      "solution": ["a1a8"],
+      "goal": "mate",
+      "themes": ["mate", "back-rank"],
+      "difficulty": 1,
+      "idea": "The black king is boxed in by its own pawns on f7, g7 and h7.",
+      "explanation": "Ra8# checks along the 8th rank. The pawns take away f7, g7 and h7, and the rook covers f8 and h8. Mate in one."
+    },
+    {
+      "id": "t02",
+      "title": "Queen on the back rank",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1",
+      "solution": ["d1d8"],
+      "goal": "mate",
+      "themes": ["mate", "back-rank"],
+      "difficulty": 1,
+      "idea": "Same picture: the king is locked behind its own pawns.",
+      "explanation": "Qd8# slides to the 8th rank. The queen covers f8 and h8 along the rank, and the king's own pawns block every other square."
+    },
+    {
+      "id": "t03",
+      "title": "Ladder away the flight square",
+      "fen": "7k/8/6K1/8/8/8/Q7/8 w - - 0 1",
+      "solution": ["a2a8"],
+      "goal": "mate",
+      "themes": ["mate", "back-rank"],
+      "difficulty": 1,
+      "idea": "Your king takes away h7. The queen needs only the 8th rank.",
+      "explanation": "Qa8#: the queen checks along the 8th rank. Kg8 is covered by the queen, and Kh7 is covered by your king on g6. Mate."
+    },
+    {
+      "id": "t04",
+      "title": "Smothered by its own rook",
+      "fen": "6rk/6pp/8/6N1/8/8/8/7K w - - 0 1",
+      "solution": ["g5f7"],
+      "goal": "mate",
+      "themes": ["mate", "smothered"],
+      "difficulty": 2,
+      "idea": "A knight is the one piece that can jump into a cage.",
+      "explanation": "Nf7#: the knight checks the king on h8. The rook on g8 and the pawns on g7 and h7 are its own jailers; nothing can capture the knight."
+    },
+    {
+      "id": "t05",
+      "title": "Queen enters on the 8th",
+      "fen": "7k/6pp/8/8/8/8/8/4Q1K1 w - - 0 1",
+      "solution": ["e1e8"],
+      "goal": "mate",
+      "themes": ["mate", "back-rank"],
+      "difficulty": 1,
+      "idea": "Count the king's exits before you look for a fancy move.",
+      "explanation": "Qe8#: the queen checks along the 8th rank. g7 and h7 are blocked by Black's own pawns, and g8 is covered by the queen."
+    },
+    {
+      "id": "t06",
+      "title": "Smothered mate in two — queen sacrifice",
+      "fen": "5r1k/4N1pp/8/6N1/8/1Q6/8/6K1 w - - 0 1",
+      "solution": ["b3g8", "f8g8", "g5f7"],
+      "goal": "mate",
+      "themes": ["mate", "smothered", "deflection"],
+      "difficulty": 3,
+      "idea": "Two knights and a queen: the queen sac pulls the rook in front of its own king.",
+      "explanation": "1.Qg8+!! Rxg8 is forced: the knight on e7 guards g8, so the king cannot take. 2.Nf7#: the knight checks h8 and the rook on g8, the pawns on g7 and h7 leave no room. Mate."
+    },
+    {
+      "id": "t07",
+      "title": "Deflect the rook, mate on the back rank",
+      "fen": "5rk1/5ppp/8/8/8/8/3Q4/3R2K1 w - - 0 1",
+      "solution": ["d2d8", "f8d8", "d1d8"],
+      "goal": "mate",
+      "themes": ["mate", "back-rank", "deflection"],
+      "difficulty": 3,
+      "idea": "The rook on f8 is the only guard of the back rank. Attack it with a piece it is forced to take.",
+      "explanation": "1.Qd8! hits the f8 rook. If 1...Rxd8, then 2.Rxd8# — the rook on d8 checks and the pawns block f7, g7, h7. If Black does not take, 2.Qxf8#. Mate in two."
+    },
+    {
+      "id": "t08",
+      "title": "Knight fork on king and rook",
+      "fen": "2r2rk1/6pp/8/3N4/8/8/6PP/R5K1 w - - 0 1",
+      "solution": ["d5e7", "g8h8", "e7c8"],
+      "goal": "win",
+      "themes": ["fork"],
+      "difficulty": 2,
+      "idea": "Look for a square where your knight checks the king and hits a rook at the same time.",
+      "explanation": "1.Ne7+ forks the king on g8 and the rook on c8. The rook on f8 blocks the king's only escape, so 1...Kh8 is forced. 2.Nxc8 wins a whole rook."
+    },
+    {
+      "id": "t09",
+      "title": "Pawn fork on two pieces",
+      "fen": "6k1/6pp/3n1b2/8/4P3/8/5PP1/6K1 w - - 0 1",
+      "solution": ["e4e5", "f6e7", "e5d6"],
+      "goal": "win",
+      "themes": ["fork"],
+      "difficulty": 1,
+      "idea": "Pawns fork too — and a pawn fork cannot be taken by a piece.",
+      "explanation": "1.e5 forks the knight on d6 and the bishop on f6. Black can save only one. If 1...Be7, then 2.exd6 wins the knight; if the knight moves, 2.exf6 wins the bishop."
+    },
+    {
+      "id": "t10",
+      "title": "Queen fork with check",
+      "fen": "1r4k1/6pp/8/8/8/Q7/8/6K1 w - - 0 1",
+      "solution": ["a3b3", "g8h8", "b3b8"],
+      "goal": "win",
+      "themes": ["fork"],
+      "difficulty": 2,
+      "idea": "A checking move forces the reply. Choose the check that also attacks something big.",
+      "explanation": "1.Qb3+ checks along the b3–g8 diagonal and attacks the rook on b8 down the b-file. Black must move the king (1...Kh8), and 2.Qxb8+ collects the rook."
+    },
+    {
+      "id": "t11",
+      "title": "Pin the knight, win the knight",
+      "fen": "r3k2r/6pp/2n5/1B6/3P4/8/P5PP/6K1 w - - 0 1",
+      "solution": ["d4d5", "e8d8", "d5c6"],
+      "goal": "win",
+      "themes": ["pin"],
+      "difficulty": 2,
+      "idea": "A knight on c6 sits between your bishop on b5 and the king on e8. It cannot move.",
+      "explanation": "1.d5 attacks the pinned knight. It cannot move — it would expose the king on e8 to the bishop on b5. Black can only unpin with 1...Kd8, and 2.dxc6 wins a clean knight."
+    },
+    {
+      "id": "t12",
+      "title": "Skewer: check first, take the knight",
+      "fen": "2n3k1/6pp/8/8/8/8/5PP1/4R1K1 w - - 0 1",
+      "solution": ["e1e8", "g8f7", "e8c8"],
+      "goal": "win",
+      "themes": ["skewer"],
+      "difficulty": 2,
+      "idea": "The king is in front of a knight on the same rank. Check the king, then take the piece behind it.",
+      "explanation": "1.Re8+ checks along the 8th rank. The king must step off the rank (1...Kf7), and 2.Rxc8 wins the knight. That is a skewer: king in front, piece behind."
+    }
+  ]
+}

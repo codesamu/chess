@@ -1,0 +1,15 @@
+{
+  "name": "CHESS — 500 to 1200",
+  "short_name": "Chess",
+  "description": "A single-user chess learning platform: bot play, London System course, tactics trainer, chess clock and a 500-to-1200 study plan.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0B0D",
+  "theme_color": "#0A0B0D",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

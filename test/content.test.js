@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  startingPosition, parseFen, applyMove, undoMove, findMoveByUci, legalMoves, gameStatus, toSan, inCheck, pieceColor, pieceType
+} from '../public/js/chess/engine.js';
+
+const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
+const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+const openings = read('openings.json');
+const tactics = read('tactics.json');
+const plan = read('plan.json');
+
+const VALUES = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0 };
+function material(state, color) {
+  let sum = 0;
+  for (const p of state.board) {
+    if (!p || pieceColor(p) !== color) continue;
+    sum += VALUES[pieceType(p)];
+  }
+  return sum;
+}
+
+test('London lines: every move is legal, notes line up with moves', () => {
+  assert.ok(openings.london.lines.length >= 4);
+  const ids = new Set();
+  for (const line of openings.london.lines) {
+    assert.ok(!ids.has(line.id), `duplicate line id ${line.id}`);
+    ids.add(line.id);
+    const s = startingPosition();
+    line.moves.forEach((uci, i) => {
+      const m = findMoveByUci(s, uci);
+      assert.ok(m, `${line.id}: move ${i + 1} (${uci}) is illegal after ${line.moves.slice(0, i).join(' ')}`);
+      assert.equal(pieceColor(m.piece), i % 2 === 0 ? 'w' : 'b', `${line.id}: ${uci} is not the right side to move`);
+      applyMove(s, m);
+    });
+    for (const [i, uci] of line.moves.entries()) {
+      if (i % 2 === 0) assert.ok(line.notes[uci], `${line.id}: white move ${uci} has no note`);
+    }
+    for (const key of Object.keys(line.notes)) {
+      assert.ok(line.moves.includes(key), `${line.id}: note for ${key} has no matching move`);
+    }
+    assert.ok(line.ideas.length >= 2, `${line.id}: needs ideas`);
+  }
+});
+
+test('other openings: moves are legal', () => {
+  for (const o of openings.others) {
+    const s = startingPosition();
+    for (const uci of o.moves) {
+      const m = findMoveByUci(s, uci);
+      assert.ok(m, `${o.id}: ${uci} illegal`);
+      applyMove(s, m);
+    }
+    assert.ok(o.idea && o.plan, `${o.id}: needs idea and plan`);
+  }
+});
+
+test('tactics: every puzzle solution is legal and wins as promised', () => {
+  const themeIds = new Set(tactics.themes.map((t) => t.id));
+  const ids = new Set();
+  for (const p of tactics.puzzles) {
+    assert.ok(!ids.has(p.id), `duplicate puzzle id ${p.id}`);
+    ids.add(p.id);
+    for (const th of p.themes) assert.ok(themeIds.has(th), `${p.id}: unknown theme ${th}`);
+    const s = parseFen(p.fen);
+    const startStatus = gameStatus(s);
+    assert.equal(startStatus.over, false, `${p.id}: start position is already over`);
+    assert.equal(startStatus.check, false, `${p.id}: side to move starts in check — puzzles are not legal then`);
+    const solver = s.turn;
+    const before = material(s, solver) - material(s, solver === 'w' ? 'b' : 'w');
+    p.solution.forEach((uci, i) => {
+      const m = findMoveByUci(s, uci);
+      assert.ok(m, `${p.id}: solution move ${i + 1} (${uci}) is illegal after ${p.solution.slice(0, i).join(' ')}`);
+      assert.equal(toSan(s, m).length > 0, true);
+      applyMove(s, m);
+    });
+    const end = gameStatus(s);
+    if (p.goal === 'mate') {
+      assert.equal(p.solution.length % 2, 1, `${p.id}: mate line must end with the solver's move`);
+      assert.equal(end.over, true, `${p.id}: mate line does not end the game`);
+      assert.equal(end.reason, 'checkmate', `${p.id}: ends in ${end.reason}, not checkmate`);
+      assert.equal(end.result, solver, `${p.id}: mate is for the wrong side`);
+      assert.equal(inCheck(s, s.turn), true);
+    } else {
+      const after = material(s, solver) - material(s, solver === 'w' ? 'b' : 'w');
+      assert.ok(after - before >= 2, `${p.id}: only gained ${after - before} pawns of material`);
+    }
+    assert.ok(p.explanation && p.idea, `${p.id}: needs idea and explanation`);
+  }
+});
+
+test('mate-in-1 puzzles really are mate in one', () => {
+  for (const p of tactics.puzzles) {
+    if (p.goal !== 'mate' || p.solution.length !== 1) continue;
+    const s = parseFen(p.fen);
+    const mates = legalMoves(s).filter((m) => {
+      const u = applyMove(s, m);
+      const ok = legalMoves(s).length === 0 && inCheck(s, s.turn);
+      undoMove(s, u);
+      return ok;
+    });
+    assert.ok(mates.length >= 1, `${p.id}: no mate in 1 on the board`);
+  }
+});
+
+test('plan: phases have unique item ids and routine rows', () => {
+  const ids = new Set();
+  for (const phase of plan.phases) {
+    assert.ok(phase.range && phase.title && phase.summary);
+    for (const item of phase.items) {
+      assert.ok(!ids.has(item.id), `duplicate plan item ${item.id}`);
+      ids.add(item.id);
+      assert.ok(item.text.length > 10);
+    }
+  }
+  assert.equal(plan.phases.length, 4);
+  assert.ok(plan.routine.length >= 3);
+});

@@ -1,0 +1,76 @@
+{
+  "title": "500 → 1200: the plan",
+  "intro": "Four phases. Each one has a job and a checklist. Move on when every box is ticked and the bot test at the bottom of the phase is passed — not after a fixed number of weeks.",
+  "phases": [
+    {
+      "id": "p1",
+      "range": "500–700",
+      "title": "Stop giving pieces away",
+      "summary": "Most games at 500 are decided by free pieces, not by openings. Fix the blunders first; the opening can wait.",
+      "items": [
+        { "id": "p1-check", "text": "Before every move, ask: is ANY of my pieces attacked? Then: is my king safe? Then: what does the opponent threaten next?" },
+        { "id": "p1-slow", "text": "Play only 15+10 or slower this phase. Blitz hides your blunders; slow games show them." },
+        { "id": "p1-puzzles", "text": "Do 5 tactics puzzles every day in the Tactics tab. No timer. Say the pattern out loud before you click." },
+        { "id": "p1-review", "text": "After every game, find the FIRST move that lost material. That move is what you practise today." },
+        { "id": "p1-develop", "text": "Develop knights and bishops before moving the same piece twice. Castle by move 10." }
+      ]
+    },
+    {
+      "id": "p2",
+      "range": "700–900",
+      "title": "Win pieces with one-move tactics",
+      "summary": "Learn five patterns until you see them without thinking: fork, pin, skewer, double attack, back-rank mate.",
+      "items": [
+        { "id": "p2-patterns", "text": "Read the theme definitions in the Tactics tab. Be able to give an example of each of the five patterns." },
+        { "id": "p2-daily", "text": "Solve 10 puzzles a day. Every puzzle you miss comes back tomorrow until you get it right first try." },
+        { "id": "p2-forcing", "text": "Every move, check forcing moves first: checks, captures, threats — yours, then theirs." },
+        { "id": "p2-lastmove", "text": "After the opponent moves, ask: what did that move stop defending or weaken?" },
+        { "id": "p2-london-main", "text": "Drill the London main line (vs ...Be7) in the Openings tab until you can play all your moves without a hint." }
+      ]
+    },
+    {
+      "id": "p3",
+      "range": "900–1100",
+      "title": "Play a real London setup",
+      "summary": "One opening, four Black replies, one attacking plan. You should reach the London position by move 8 without thinking.",
+      "items": [
+        { "id": "p3-setup", "text": "Know the setup by heart: d4, Nf3, Bf4, e3, Bd3, Nbd2, c3, 0-0, then Ne5 / f4 or Qb3." },
+        { "id": "p3-be7", "text": "vs ...Be7: jump to Ne5, play f4 and look at the kingside for Qf3 / Qh5." },
+        { "id": "p3-bd6", "text": "vs ...Bd6: trade bishops (Bxg3 hxg3), use the open h-file — and do NOT play Ne5 while the bishop is still on d6." },
+        { "id": "p3-g6", "text": "vs ...g6 and ...c5: defend d4 with c3 and Nd2, then play Qb3 and Ne5." },
+        { "id": "p3-games", "text": "Play 3 bot games a week using the London: one vs Rookie (600) to score, one vs Club (1000), one vs Sharp (1200)." },
+        { "id": "p3-trade", "text": "When you are ahead in material, trade pieces. When the centre is closed, attack on the side your pawns point at." }
+      ]
+    },
+    {
+      "id": "p4",
+      "range": "1100–1200",
+      "title": "Convert and climb",
+      "summary": "At 1100 people blunder less, so you need to win won positions cleanly and stop losing won ones.",
+      "items": [
+        { "id": "p4-mates", "text": "Practise the basic mates against the bot: king + queen vs king, king + rook vs king. Finish in under 20 moves." },
+        { "id": "p4-endgame", "text": "In a pawn endgame, remember the king must go in FRONT of its pawn when walking it to the 8th rank." },
+        { "id": "p4-sharp", "text": "Beat the 1200 Sharp bot 3 games in a row (15+10), or score at least 5/10 across all bot levels." },
+        { "id": "p4-noblunder", "text": "No queen for rook trades, no bishop for a pawn, no piece sacrifice without a forced mate." },
+        { "id": "p4-review", "text": "After every loss, write one sentence: \"I lost because I ...\". Fix that one thing in the next game." }
+      ]
+    }
+  ],
+  "routine": [
+    { "when": "Every day (20 min)", "what": "5–10 tactics puzzles, slow. Look at the whole board before each move." },
+    { "when": "3× per week", "what": "One 15+10 game vs a bot or a person, then 5 minutes reviewing the first blunder." },
+    { "when": "2× per week", "what": "Drill one London line (Openings → Drill) until it is automatic." },
+    { "when": "Weekly", "what": "Play the Sharp (1200) bot once, check the Progress page, and set the next week's focus." }
+  ],
+  "rules": [
+    "Do not play faster than 10+0 while learning. Real-board game? Use the Clock tab with the same time control.",
+    "A puzzle you get by guessing teaches nothing. Solve it once slowly, then solve it again another day.",
+    "Losing to a bot is free information. Find the first mistake before you start the next game.",
+    "The opening is 8 moves. The game is 40. Most of your points are in the other 32."
+  ],
+  "resources": [
+    { "name": "Lichess puzzles", "where": "lichess.org/training", "why": "Free tactics trainer with unlimited puzzles and theme filters." },
+    { "name": "Lichess study", "where": "lichess.org/study", "why": "Free, no ads. Good for reading annotated London games." },
+    { "name": "Your own bot games", "where": "Play tab", "why": "Every level is a real engine: win at 600, then 800, then 1000 — no subscription." }
+  ]
+}

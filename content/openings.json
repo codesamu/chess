@@ -1,0 +1,282 @@
+{
+  "london": {
+    "name": "London System",
+    "summary": "A system, not a memorised line: White puts pawns on d4, e3 and c3, the bishop on f4 outside the pawn chain, knights on f3 and d2, the bishop on d3 and castles. It works against almost any Black setup, which is why it is the best opening to learn first at 500–1200.",
+    "why": "You only need one setup. You do not have to remember 20 moves of theory; you need to know the setup, the three typical Black replies, and the kingside plan (Ne5 + f4 + Qf3/Qh5).",
+    "setup": [
+      "Pawns: d4, e3, c3",
+      "Bishops: f4 (then g3 if attacked) and d3",
+      "Knights: f3 and d2 (Nbd2, not Nc3, so the c-pawn can move)",
+      "King: castle kingside (0-0)",
+      "Attacking plan: Ne5, then f4, then Qf3 or Qh5; or Qb3 pressing b6/d5"
+    ],
+    "coreIdeas": [
+      "Move order: develop the f4 bishop BEFORE e3 closes the c1–f4 diagonal.",
+      "Bf4 eyes d6, e5 and g5. If Black attacks it with ...Bd6, retreat to g3 — and expect Black to trade bishops (Bxg3 hxg3 opens the h-file).",
+      "Ne5 works only when the black bishop is NOT on d6: a bishop on d6 attacks e5. With ...Be7 the knight jump is the whole point.",
+      "...c5 attacks d4: answer with c3 (defend d4) and pressure the c5/d4 tension.",
+      "Qb3 presses on b6 (defended only by a7) and looks at d5.",
+      "When ahead in material, trade pieces; when the centre is closed, attack on the kingside."
+    ],
+    "lines": [
+      {
+        "id": "london-be7",
+        "name": "Main line — Black plays ...Be7",
+        "level": 1,
+        "whiteMoves": true,
+        "moves": [
+          "d2d4",
+          "d7d5",
+          "g1f3",
+          "g8f6",
+          "c1f4",
+          "e7e6",
+          "e2e3",
+          "f8e7",
+          "f1d3",
+          "e8g8",
+          "b1d2",
+          "c7c5",
+          "c2c3",
+          "b8c6",
+          "f3e5"
+        ],
+        "notes": {
+          "d2d4": "Start with the queen's pawn. The London is a system: White sets up the same pieces against almost anything Black plays.",
+          "d7d5": "Black takes the centre. Fine — the setup does not depend on Black's reply.",
+          "g1f3": "Knight to its best square. It controls e5 and d4 and will support the f-pawn later.",
+          "g8f6": "Black develops a knight, watching e4 and d5.",
+          "c1f4": "The London bishop. It comes out BEFORE the pawn goes to e3, because e3 would block the c1–f4 diagonal. It stares at d6, e5 and g5.",
+          "e7e6": "Black builds a wall with a pawn on e6 and opens a path for the f8 bishop.",
+          "e2e3": "The base of the pyramid: d4, e3 and later c3. Now the f1 bishop can come out.",
+          "f8e7": "Black places the bishop on e7 — a modest square. Important: from e7 it does NOT attack e5, so White's knight jump works.",
+          "f1d3": "The light-square bishop goes to d3, the square that points at h7. This is the start of the attacking plan: Bd3 + Ne5 + f4.",
+          "e8g8": "Black castles kingside, putting the king on the side White will attack once the centre is stable.",
+          "b1d2": "The knight goes to d2, not c3, because it keeps d4 defended and leaves the c-pawn free to go to c3.",
+          "c7c5": "Black attacks d4 from the side. This is the critical moment of the London: d4 needs a defender.",
+          "c2c3": "Defend d4 with the c-pawn and finish the pyramid d4–e3–c3. The c5 pawn stays as a target, and d4 is now defended twice (c3 pawn and f3 knight).",
+          "b8c6": "Black develops the knight and adds a second attacker to d4. The pawn holds: c3 and the f3 knight defend it.",
+          "f3e5": "The point of the whole setup: the knight leaps to e5, attacking the c6 knight and f7, and clearing f3 for the f-pawn. Next comes f4 and Qf3/Qh5."
+        },
+        "ideas": [
+          "With the bishop on e7, Ne5 is the main attacking move: it hits c6 and f7.",
+          "After f4, the threat is f5 with pressure on g6/e6, and Qf3/Qh5 on the kingside.",
+          "The d4 pawn is safe when c3 and the knight on f3/d2 defend it."
+        ]
+      },
+      {
+        "id": "london-bd6",
+        "name": "Main line — Black plays ...Bd6 and trades bishops",
+        "level": 2,
+        "whiteMoves": true,
+        "moves": [
+          "d2d4",
+          "d7d5",
+          "g1f3",
+          "g8f6",
+          "c1f4",
+          "e7e6",
+          "e2e3",
+          "f8d6",
+          "f4g3",
+          "d6g3",
+          "h2g3",
+          "e8g8",
+          "f1d3",
+          "c7c5",
+          "c2c3",
+          "b8c6",
+          "b1d2",
+          "b7b6",
+          "f3e5",
+          "c8b7",
+          "f2f4"
+        ],
+        "notes": {
+          "f8d6": "Black develops the bishop to d6, the active square. It attacks the f4 bishop — and it controls e5.",
+          "f4g3": "Retreat the bishop to g3. It stays on the long diagonal and keeps an eye on d6.",
+          "d6g3": "Black takes the bishop. That is fine: the trade removes the piece that controlled e5 and gives you an open h-file.",
+          "h2g3": "Recapture with the h-pawn. The h-file is now open for your rook, and the g3 pawn guards f4.",
+          "e8g8": "Black castles. Now the routine: finish the setup and jump to e5 — with the d6 bishop gone, e5 is safe for the knight.",
+          "f1d3": "Develop the bishop to d3, aiming at h7 along the b1–h7 diagonal. Same attacking square as always.",
+          "c7c5": "Black attacks d4.",
+          "c2c3": "Defend the centre and complete the pawn pyramid.",
+          "b8c6": "Black develops the knight and attacks d4 again.",
+          "b1d2": "The knight to d2 defends the centre and keeps the c-pawn free.",
+          "b7b6": "Black prepares the fianchetto ...Bb7 to fight for e4.",
+          "f3e5": "The knight jump: e5 is not controlled by a bishop any more, so this works. It attacks f7 and c6 and clears f3 for the pawn.",
+          "c8b7": "Black finishes development with the bishop on b7, watching e4.",
+          "f2f4": "The full attacking setup: Bd3 + Ne5 + f4. White threatens f5 and Qf3/Qh5. This is the position the London drills aim for.",
+          "d2d4": "Start with the queen's pawn — the London is a system: the same setup against almost any reply.",
+          "g1f3": "Knight to its best square: it controls e5 and d4 and will support the f-pawn later.",
+          "c1f4": "The London bishop, out before e3 closes the c1–f4 diagonal. It eyes d6, e5 and g5.",
+          "e2e3": "The base of the pyramid: d4, e3 and later c3. The f1 bishop can now come out."
+        },
+        "ideas": [
+          "A bishop on d6 attacks f4 and e5; a bishop on e7 does neither. Spot which one Black has.",
+          "...Bxg3 hxg3 opens the h-file for your rook and removes the piece that controlled e5.",
+          "Do not play Ne5 while the black bishop is still on d6 — it would be captured."
+        ]
+      },
+      {
+        "id": "london-g6",
+        "name": "vs King's Indian setup — ...g6 and ...Bg7",
+        "level": 2,
+        "whiteMoves": true,
+        "moves": [
+          "d2d4",
+          "g8f6",
+          "g1f3",
+          "g7g6",
+          "c1f4",
+          "f8g7",
+          "e2e3",
+          "e8g8",
+          "f1e2",
+          "d7d6",
+          "e1g1",
+          "b8d7",
+          "b1d2",
+          "b7b6",
+          "c2c3",
+          "c7c5",
+          "d1b3"
+        ],
+        "notes": {
+          "g8f6": "Black starts with the knight, heading for a King's Indian / Grünfeld setup with a fianchetto on g7.",
+          "g7g6": "The fianchetto plan: bishop to g7, control the long diagonal and the centre.",
+          "c1f4": "Same London bishop — out before e3 and eyeing the dark squares around the coming king.",
+          "f8g7": "Black puts the bishop on g7. It watches d4 along g7–f6?? — no: its own knight on f6 blocks the diagonal for now, so the bishop is sleepy until the knight moves.",
+          "e2e3": "Start the pawn pyramid.",
+          "e8g8": "Black castles short. The king will sit behind the g6/h7 pawns — a natural target for h4–h5 or Ne5.",
+          "f1e2": "The bishop develops to e2, a safe square that does not block the d-file and leaves d3 free for a knight later.",
+          "d7d6": "Black completes the wall: d6, e7 later, and the bishop still on g7.",
+          "e1g1": "White castles. Safety first before pushing on either wing.",
+          "b8d7": "Black develops the knight to d7, heading for b6/c5 or f8/h? — a flexible square.",
+          "b1d2": "The London knight. It covers e4 and f3 and keeps the c-pawn free; d4 is defended by c3.",
+          "b7b6": "Black prepares the bishop on b7; it will watch e4 from the long diagonal.",
+          "c2c3": "Complete the pyramid: d4, e3, c3. d4 is now defended by the c3 pawn.",
+          "c7c5": "Black challenges the centre with c5, the same idea as in every line.",
+          "d1b3": "The queen steps to b3, pressing on b6 (defended only by a7) and looking at d5. A quiet move with a bite: Black must keep an eye on b6.",
+          "d2d4": "Start with the queen's pawn: the London setup works against the fianchetto too.",
+          "g1f3": "Knight to f3, controlling e5 and d4."
+        },
+        "ideas": [
+          "Against ...g6, the bishop on g7 is blocked by its own knight on f6 until that knight moves.",
+          "The attacking plan becomes h4–h5 or Ne5 + f4; the g3–h2 diagonal is the bishop's job.",
+          "Qb3 puts pressure on b6 and d5 without giving anything away."
+        ]
+      },
+      {
+        "id": "london-c5",
+        "name": "vs early ...c5 and ...Nc6",
+        "level": 2,
+        "whiteMoves": true,
+        "moves": [
+          "d2d4",
+          "d7d5",
+          "c1f4",
+          "c7c5",
+          "e2e3",
+          "b8c6",
+          "c2c3",
+          "g8f6",
+          "b1d2",
+          "e7e6",
+          "g1f3",
+          "f8e7",
+          "f1d3",
+          "e8g8",
+          "f3e5"
+        ],
+        "notes": {
+          "c7c5": "Black plays ...c5 at once to hit d4 and stop White building the pyramid in peace.",
+          "e2e3": "Set the base: a pawn on e3 opens the f1 bishop and defends d4.",
+          "b8c6": "Black develops the knight with tempo on d4.",
+          "c2c3": "Defend d4 with the c-pawn. Now the centre is solid: d4 is guarded by e3 and c3.",
+          "g8f6": "Black develops the other knight.",
+          "b1d2": "The knight goes to d2 to defend d4 and support the e4 break later.",
+          "e7e6": "Black builds a solid wall and opens the f8 bishop.",
+          "g1f3": "The second knight develops from g1 — it protects d4 and heads for e5.",
+          "f8e7": "Black puts the bishop on e7. Again, this bishop does not control e5.",
+          "f1d3": "Develop the bishop to d3, pointing at h7.",
+          "e8g8": "Black castles kingside.",
+          "f3e5": "The knight jumps to e5, hitting the c6 knight and f7 and clearing f3 for f4. Black must answer the threat on the knight.",
+          "d2d4": "Start with the queen's pawn.",
+          "c1f4": "The London bishop comes out first, before e3 closes the c1–f4 diagonal."
+        },
+        "ideas": [
+          "If Black plays ...c5 early, defend d4 with c3 and the d2 knight, then play Ne5 when the black bishop is on e7.",
+          "A knight on e5 attacks c6 and f7: it is the heart of the London attack.",
+          "Keep an answer ready for ...Qb6 (hitting b2 and d4): Qb3 or c3/Nb3 defence, and do not hang the d4 pawn."
+        ]
+      }
+    ]
+  },
+  "others": [
+    {
+      "id": "italian",
+      "name": "Italian Game",
+      "for": "White vs 1...e5",
+      "moves": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4"
+      ],
+      "idea": "The bishop on c4 points at f7, the weakest square in Black's camp. It is the calmest way to start a 1.e4 game.",
+      "plan": "Castle quickly, play d3 and Nc3, then d4 or c3-d4 to build a pawn centre. Watch for ...Nf6 and ...Bc5 (the Giuoco Piano)."
+    },
+    {
+      "id": "queens-gambit",
+      "name": "Queen's Gambit",
+      "for": "White vs 1...d5 (the other 1.d4 opening)",
+      "moves": [
+        "d2d4",
+        "d7d5",
+        "c2c4"
+      ],
+      "idea": "Offer the c-pawn to pull Black's d-pawn off the centre. If ...dxc4, White gets a lead in development and the centre after e3/Bxc4.",
+      "plan": "Typical setup: e3, Nf3, Bxc4 or Bd3, 0-0, then cxd5 and pressure on d5. The London is easier to learn first because the bishop comes outside the chain."
+    },
+    {
+      "id": "sicilian",
+      "name": "Sicilian Defence",
+      "for": "Black vs 1.e4 — what you may face if you switch to 1.e4",
+      "moves": [
+        "e2e4",
+        "c7c5"
+      ],
+      "idea": "Black trades a wing pawn for a centre pawn and attacks d4 from the side. Asymmetric positions: Black gets counterplay, White gets space.",
+      "plan": "As White: open the centre with d4 (Open Sicilian), castle, and use the half-open d-file. As Black: control d4 with ...Nc6/...e6 or ...g6 and hit back on the queenside."
+    },
+    {
+      "id": "caro-kann",
+      "name": "Caro-Kann Defence",
+      "for": "Black vs 1.e4 — solid and easy to learn",
+      "moves": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5"
+      ],
+      "idea": "Black supports the d5 pawn with c6, then brings the light-square bishop out to f5 before ...e6.",
+      "plan": "As Black: ...d5, ...Bf5, ...e6, ...Nbd7, castle and aim for queenside space with ...c5. As White: space with e5 and look for the c4–c5 break."
+    },
+    {
+      "id": "ruy-lopez",
+      "name": "Ruy Lopez",
+      "for": "White vs 1...e5",
+      "moves": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5"
+      ],
+      "idea": "The bishop attacks the knight on c6, the piece that defends e5 — a long, patient fight for the centre.",
+      "plan": "As White: castle, d4, Nc3, and press on e5. As Black: ...a6, ...Nf6, ...Be7, ...b5, ...d6 and counter on the queenside."
+    }
+  ]
+}
