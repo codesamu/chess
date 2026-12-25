@@ -11,7 +11,10 @@ const content = {
   plan: read('plan.json')
 };
 
-export const findLine = (id) => content.openings.london.lines.find((l) => l.id === id) || null;
+// Opening courses in display order: london (White), caro (Black).
+export const COURSES = ['london', 'caro'];
+export const allLines = (op = content.openings) => COURSES.flatMap((k) => op[k]?.lines || []);
+export const findLine = (id) => allLines().find((l) => l.id === id) || null;
 export const findPuzzle = (id) => content.tactics.puzzles.find((p) => p.id === id) || null;
 export const planItemIds = () => {
   const ids = new Set();

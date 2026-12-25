@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import content, { findLine, findPuzzle, planItemIds } from './content.js';
+import content, { COURSES, findLine, findPuzzle, planItemIds } from './content.js';
 import { hasPassword, setPassword, verifyPassword, sessionCookie, clearCookie, isAuthed } from './auth.js';
 import {
   eloNext, puzzleRating, schedulePuzzle, summarize, addActivity, pickPuzzleQueue, dayKey
@@ -123,16 +123,21 @@ const routes = [
 
   ['GET', /^\/api\/openings$/, ({ res }) => {
     const recs = store.state.openings;
-    const lines = content.openings.london.lines.map((l) => ({
-      ...l,
-      progress: {
-        completed: Boolean(recs[l.id]?.completed),
-        bestPly: recs[l.id]?.bestPly || 0,
-        drills: recs[l.id]?.drills || 0,
-        last: recs[l.id]?.last || 0
-      }
-    }));
-    send(res, 200, { london: { ...content.openings.london, lines }, others: content.openings.others });
+    const withProgress = (course) => ({
+      ...course,
+      lines: course.lines.map((l) => ({
+        ...l,
+        progress: {
+          completed: Boolean(recs[l.id]?.completed),
+          bestPly: recs[l.id]?.bestPly || 0,
+          drills: recs[l.id]?.drills || 0,
+          last: recs[l.id]?.last || 0
+        }
+      }))
+    });
+    const out = { others: content.openings.others };
+    for (const key of COURSES) out[key] = withProgress(content.openings[key]);
+    send(res, 200, out);
   }],
 
   ['POST', /^\/api\/openings\/progress$/, ({ res, body }) => {

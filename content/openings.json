@@ -3,6 +3,8 @@
     "name": "London System",
     "summary": "A system, not a memorised line: White puts pawns on d4, e3 and c3, the bishop on f4 outside the pawn chain, knights on f3 and d2, the bishop on d3 and castles. It works against almost any Black setup, which is why it is the best opening to learn first at 500–1200.",
     "why": "You only need one setup. You do not have to remember 20 moves of theory; you need to know the setup, the three typical Black replies, and the kingside plan (Ne5 + f4 + Qf3/Qh5).",
+    "side": "White",
+    "whyLabel": "Why this first",
     "setup": [
       "Pawns: d4, e3, c3",
       "Bishops: f4 (then g3 if attacked) and d3",
@@ -213,6 +215,167 @@
       }
     ]
   },
+  "caro": {
+    "name": "Caro-Kann Defence",
+    "side": "Black",
+    "whyLabel": "Why the Caro-Kann",
+    "summary": "A solid answer to 1.e4 as Black: ...c6 and ...d5 give you a pawn on d5 with a pawn behind it, and the light-square bishop comes out to f5 BEFORE ...e6. The position stays compact and safe, with an easy plan: develop, castle, then hit d4 with ...c5 or trade pieces.",
+    "why": "As Black you want a plan you can repeat every game. ...c6 plus ...d5 gives you a sound pawn wall, no weak squares, and a bishop that gets out to an active square. There are no early tricks to remember: the game is about structure and small mistakes, which is exactly where 500–1200 games are decided.",
+    "setup": [
+      "Pawns: c6 and d5 (and e6 later). After ...dxe4 White takes back; your structure stays compact",
+      "Bishop: c8 to f5, then back to g6 (or h7) when White attacks it — always BEFORE ...e6",
+      "Knights: g8 to f6, b8 to c6 (or d7 in some lines)",
+      "King: castle kingside (0-0)",
+      "Plan: develop, castle, then ...c5 hits d4 or ...Ne4 fights for the centre"
+    ],
+    "coreIdeas": [
+      "The golden rule: ...Bf5 BEFORE ...e6. If ...e6 goes first, the c8 bishop is locked behind its own pawn.",
+      "After 1.e4 c6 2.d4 d5 3.Nc3, play 3...dxe4: when the knight recaptures, ...Bf5 attacks it, so the bishop develops with tempo.",
+      "Against 3.e5 (Advance), play ...Bf5 anyway. White has space, so attack the base of the chain: ...c5 hits d4.",
+      "In the Exchange (3.exd5 cxd5) the game is simple: ...Nc6, ...Nf6, ...e6, ...Bd6, castle and put a rook on the open e-file.",
+      "Only push ...c5 when your pieces are out and the bishop is safe. An early ...c5 can just lose a pawn.",
+      "Trade pieces when White has more space; a quieter board is good for the side with the compact structure."
+    ],
+    "lines": [
+      {
+        "id": "caro-classical",
+        "name": "Main line — 3.Nc3 dxe4 4.Nxe4 Bf5",
+        "level": 1,
+        "whiteMoves": false,
+        "moves": [
+          "e2e4", "c7c6",
+          "d2d4", "d7d5",
+          "b1c3", "d5e4",
+          "c3e4", "c8f5",
+          "e4g3", "f5g6",
+          "g1e2", "e7e6",
+          "h2h4", "h7h6",
+          "e2f4", "g6h7",
+          "f1d3", "h7d3",
+          "d1d3", "g8f6"
+        ],
+        "notes": {
+          "e2e4": "White takes the centre with the king's pawn. This is the main road into the Caro-Kann.",
+          "c7c6": "The Caro-Kann move: the c-pawn prepares ...d5, so the d-pawn can come out without blocking the c8 bishop.",
+          "d2d4": "White builds the big centre: pawns on d4 and e4.",
+          "d7d5": "The d-pawn attacks e4 from the centre, with the c6 pawn behind it.",
+          "b1c3": "White defends e4 with the knight and attacks d5. You must now decide in the centre.",
+          "d5e4": "Take the pawn. After the knight recaptures, ...Bf5 comes with tempo — that is the whole point of the line.",
+          "c3e4": "White recaptures with the knight, which stands in the centre on e4.",
+          "c8f5": "The bishop comes out to f5 FIRST, attacking the knight on e4. Never play ...e6 before this move.",
+          "e4g3": "White moves the knight away to g3, attacking your bishop.",
+          "f5g6": "Step back to g6, a safe square. The bishop keeps watching d3 and c2 and is not traded.",
+          "g1e2": "White develops the other knight to e2, heading for f4 to attack your bishop again.",
+          "e7e6": "Now ...e6 is fine: the bishop is already out. It opens the f8 bishop and protects the centre.",
+          "h2h4": "White pushes the h-pawn for space; the plan is h5 to chase your bishop from g6.",
+          "h7h6": "Stop h5. The pawn on h6 also gives your bishop a home on h7.",
+          "e2f4": "White's knight jumps to f4, attacking the bishop on g6 again.",
+          "g6h7": "Step back to h7. The bishop is still alive and White's knight on f4 hits nothing.",
+          "f1d3": "White develops the bishop to d3, offering a trade of the light-square bishops.",
+          "h7d3": "Take the bishop. The trade helps you: it removes a dangerous attacking piece and leaves White with nothing to aim at.",
+          "d1d3": "White recaptures with the queen.",
+          "g8f6": "Develop the last knight. Next comes castling. Black has a solid, safe position and an easy plan: ...Nbd7, castle, then ...c5 hits d4."
+        },
+        "ideas": [
+          "The golden rule: ...Bf5 before ...e6. The light-square bishop is the soul of the Caro-Kann.",
+          "3...dxe4 4.Nxe4 Bf5 wins time: the bishop attacks the knight while it develops.",
+          "If White attacks the bishop with Ng3, go to g6; if the knight goes to f4, go to h7. The bishop stays safe and active.",
+          "After castling, a simple plan: ...Nbd7 and ...c5 hitting d4, or trade pieces and keep the structure compact."
+        ]
+      },
+      {
+        "id": "caro-advance",
+        "name": "Advance line — 3.e5 Bf5 and ...c5",
+        "level": 2,
+        "whiteMoves": false,
+        "moves": [
+          "e2e4", "c7c6",
+          "d2d4", "d7d5",
+          "e4e5", "c8f5",
+          "g1f3", "e7e6",
+          "f1e2", "c6c5",
+          "c1e3", "c5d4",
+          "f3d4", "b8c6",
+          "d4b3", "g8f6",
+          "b1c3", "f8e7",
+          "e1g1", "e8g8"
+        ],
+        "notes": {
+          "e2e4": "White takes the centre with the king's pawn.",
+          "c7c6": "The Caro-Kann: c6 prepares ...d5.",
+          "d2d4": "White builds the two-pawn centre.",
+          "d7d5": "The d-pawn attacks e4 and challenges the centre.",
+          "e4e5": "The Advance: White does not trade but pushes to e5 and takes space. Your target is now the pawn on d4, the base of the chain.",
+          "c8f5": "Bishop to f5 first — before ...e6, as always. It is active and looks along the f5-b1 diagonal.",
+          "g1f3": "White develops the knight and defends d4.",
+          "e7e6": "Now the e-pawn builds the wall and opens the f8 bishop.",
+          "f1e2": "White develops the bishop and clears the way to castle.",
+          "c6c5": "The key break: ...c5 hits d4, the base of White's pawn chain.",
+          "c1e3": "White defends d4 with the bishop.",
+          "c5d4": "Take on d4. White must recapture or lose a pawn.",
+          "f3d4": "White recaptures with the knight, which is now a target in the centre.",
+          "b8c6": "Develop with tempo: the knight attacks the knight on d4.",
+          "d4b3": "White retreats the knight to b3. The d4 square is yours.",
+          "g8f6": "Develop the other knight and get ready to castle.",
+          "b1c3": "White develops the last knight.",
+          "f8e7": "The bishop goes to e7, a safe square, and now you can castle.",
+          "e1g1": "White castles.",
+          "e8g8": "Castle too. The pawn wall c6-d5-e6 is solid and the bishop on f5 is your best piece. The opening is done."
+        },
+        "ideas": [
+          "3.e5 gives White space but locks the centre: attack the base of the chain with ...c5.",
+          "The move order never changes: ...Bf5, ...e6, then ...c5.",
+          "When White recaptures on d4 with a knight, ...Nc6 attacks it and gains time.",
+          "Do not fear 3.e5: your pawns are safe and every piece has a clear square."
+        ]
+      },
+      {
+        "id": "caro-exchange",
+        "name": "Exchange line — 3.exd5 cxd5",
+        "level": 1,
+        "whiteMoves": false,
+        "moves": [
+          "e2e4", "c7c6",
+          "d2d4", "d7d5",
+          "e4d5", "c6d5",
+          "f1d3", "b8c6",
+          "c2c3", "g8f6",
+          "c1f4", "e7e6",
+          "b1d2", "f8d6",
+          "f4d6", "d8d6",
+          "g1f3", "e8g8",
+          "e1g1", "f8e8"
+        ],
+        "notes": {
+          "e2e4": "White opens with the king's pawn.",
+          "c7c6": "The Caro-Kann: c6 prepares ...d5.",
+          "d2d4": "White takes the centre with both pawns.",
+          "d7d5": "The d-pawn attacks e4; the c6 pawn protects it.",
+          "e4d5": "The Exchange: White trades on d5 instead of defending the pawn.",
+          "c6d5": "Recapture with the c-pawn: one strong pawn on d5 holds the centre. This is the simplest Caro-Kann.",
+          "f1d3": "White develops the bishop to d3, pointing at h7.",
+          "b8c6": "Knight to c6, its natural square in this structure: it watches d4 and e5.",
+          "c2c3": "White supports the centre with c3.",
+          "g8f6": "Develop the second knight and get ready to castle.",
+          "c1f4": "White puts the bishop on f4, outside the pawn chain.",
+          "e7e6": "Now ...e6: it opens the f8 bishop and supports d5.",
+          "b1d2": "White develops the knight to d2, defending d4.",
+          "f8d6": "Bishop to d6, the active square, offering a trade.",
+          "f4d6": "White takes the bishop.",
+          "d8d6": "Recapture with the queen: it is active on d6 and the position is balanced.",
+          "g1f3": "White develops the last knight.",
+          "e8g8": "Castle kingside. Your king is safe and every piece is out.",
+          "e1g1": "White castles too. The position is quiet with a clear plan for Black.",
+          "f8e8": "Rook to the open e-file, the only open line on the board. Next: ...Ne4 at the right time, trade pieces and keep the structure sound."
+        },
+        "ideas": [
+          "The Exchange is the simplest Caro-Kann: no early tactics, a strong pawn on d5, easy development.",
+          "Develop like this: ...Nc6, ...Nf6, ...e6, ...Bd6 or ...Be7, castle.",
+          "The e-file is the only open file: put your rook on e8 and look for ...Ne4."
+        ]
+      }
+    ]
+  },
   "others": [
     {
       "id": "italian",
@@ -250,19 +413,6 @@
       ],
       "idea": "Black trades a wing pawn for a centre pawn and attacks d4 from the side. Asymmetric positions: Black gets counterplay, White gets space.",
       "plan": "As White: open the centre with d4 (Open Sicilian), castle, and use the half-open d-file. As Black: control d4 with ...Nc6/...e6 or ...g6 and hit back on the queenside."
-    },
-    {
-      "id": "caro-kann",
-      "name": "Caro-Kann Defence",
-      "for": "Black vs 1.e4 — solid and easy to learn",
-      "moves": [
-        "e2e4",
-        "c7c6",
-        "d2d4",
-        "d7d5"
-      ],
-      "idea": "Black supports the d5 pawn with c6, then brings the light-square bishop out to f5 before ...e6.",
-      "plan": "As Black: ...d5, ...Bf5, ...e6, ...Nbd7, castle and aim for queenside space with ...c5. As White: space with e5 and look for the c4–c5 break."
     },
     {
       "id": "ruy-lopez",

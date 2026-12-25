@@ -132,7 +132,7 @@ export function summarize(db, content, now) {
   const draws = games.filter((g) => g.result === 'draw').length;
   const losses = games.filter((g) => g.result === 'loss').length;
 
-  const lines = content.openings.london.lines;
+  const lines = ['london', 'caro'].flatMap((k) => content.openings[k]?.lines || []);
   const completedLines = lines.filter((l) => db.openings[l.id]?.completed).length;
 
   const planIds = [];

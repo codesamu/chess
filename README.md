@@ -35,7 +35,7 @@ still needs the server, since that is where your data lives).
 | --- | --- |
 | Today | Goal 500 → 1200, streak, today's counts, next three plan items |
 | Tactics | Interactive puzzle trainer, 12 puzzles across 7 themes (mates, back-rank, fork, pin, skewer, smothered mate, deflection). Missed puzzles return in 10 minutes, solved ones move to review |
-| Openings | The London System course: setup, core ideas, 4 annotated lines with step-through viewer and keyboard arrows, and a drill mode where you replay the line from memory. Plus 5 other openings as one-card summaries (Italian, Queen's Gambit, Sicilian, Caro-Kann, Ruy Lopez) |
+| Openings | Two courses with setup, core ideas, annotated lines (step-through viewer, keyboard arrows) and a drill mode that replays the line from memory. **London System** for White: 4 lines. **Caro-Kann Defence** for Black: 3 lines (Classical 3...dxe4 4...Bf5, Advance 3.e5, Exchange 3.exd5) — read and drill with Black, board flipped. Plus 4 other openings as one-card summaries (Italian, Queen's Gambit, Sicilian, Ruy Lopez) |
 | Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Drag pieces onto a dot or click-to-move (chess.com style), promotion picker, take-back, hint, flip, resign. After each of your moves the coach says Best move / Excellent / Good / Inaccuracy / Mistake / Blunder and names the better move when there was one |
 | Clock | Chess clock for a real board: presets 1+0 to 30+0, custom minutes + increment, tap-to-switch, increment, flag detection, pause, keyboard (Space, P, R) |
 | Plan | The 500 → 1200 study plan in 4 phases with tickable checklist, weekly routine, rules, free resources |

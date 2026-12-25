@@ -55,60 +55,77 @@ function moveListEl(sans, cursor, onJump) {
 function noteFor(line, cursor) {
   if (cursor === 0) return 'Press Forward (or the arrow keys) to play through the line. The note for each move appears here.';
   const uci = line.moves[cursor - 1];
-  return line.notes[uci] || (cursor % 2 === 0 ? 'Black continues with the plan.' : 'White keeps building the setup.');
+  return line.notes[uci] || (cursor % 2 === 0 ? 'Black continues with the plan.' : 'White continues with the plan.');
+}
+
+function courses(data) {
+  return [data.london, data.caro].filter(Boolean);
+}
+
+function allLines(data) {
+  return courses(data).flatMap((c) => c.lines || []);
+}
+
+function linesSection(ctx, course) {
+  const side = course.side || 'White';
+  return h('div', { class: 'stack-s' },
+    h('div', { class: 'spread' },
+      h('h2', {}, `Lines — ${course.name}`),
+      h('span', { class: 'tiny muted mono' }, `You play ${side} · read a line, then drill it from memory`)
+    ),
+    h('div', { class: 'grid grid-2' },
+      ...course.lines.map((line) => {
+        const sans = lineSans(line);
+        const p = line.progress || { completed: false, bestPly: 0, drills: 0 };
+        const pPct = pct(p.bestPly, line.moves.length);
+        return h('div', { class: `line-card${p.completed ? ' done' : ''} stack-s` },
+          h('div', { class: 'spread' },
+            h('div', { class: 'line-name' }, line.name),
+            p.completed ? h('span', { class: 'tag red' }, 'Done') : h('span', { class: 'tag' }, 'Level ' + line.level)
+          ),
+          h('div', { class: 'line-sans' }, sans.join(' ')),
+          h('div', { class: 'progress-track', style: { height: '8px' } }, h('span', { style: { width: `${pPct}%` } })),
+          h('div', { class: 'spread' },
+            h('span', { class: 'tiny muted mono' }, p.completed ? `Drilled ${p.drills}\u00d7` : p.bestPly ? `${p.bestPly}/${line.moves.length} plies` : 'Not started'),
+            h('div', { class: 'row' },
+              h('button', { class: 'btn small', type: 'button', onclick: () => ctx.navigate(`openings/line/${line.id}`) }, 'Read'),
+              h('button', { class: 'btn small primary', type: 'button', onclick: () => ctx.navigate(`openings/drill/${line.id}`) }, 'Drill')
+            )
+          )
+        );
+      })
+    )
+  );
+}
+
+function courseCard(course) {
+  return h('div', { class: 'card red stack-s' },
+    h('div', { class: 'spread' },
+      h('div', { class: 'kicker' }, course.name.toUpperCase()),
+      h('span', { class: 'tag outline' }, `For ${course.side || 'White'}`)
+    ),
+    h('p', {}, course.summary),
+    h('div', { class: 'callout' }, h('span', { class: 'upper tiny' }, `${course.whyLabel || 'Why this'}. `), course.why),
+    h('div', { class: 'grid grid-2', style: { marginTop: '4px' } },
+      h('div', {},
+        h('div', { class: 'kicker', style: { marginBottom: '6px' } }, 'THE SETUP'),
+        h('ul', { class: 'stack-s', style: { listStyle: 'square', paddingLeft: '18px' } },
+          ...course.setup.map((s) => h('li', { class: 'tiny' }, s))
+        )
+      ),
+      h('div', {},
+        h('div', { class: 'kicker', style: { marginBottom: '6px' } }, 'CORE IDEAS'),
+        h('ul', { class: 'stack-s', style: { listStyle: 'square', paddingLeft: '18px' } },
+          ...course.coreIdeas.map((s) => h('li', { class: 'tiny' }, s))
+        )
+      )
+    )
+  );
 }
 
 function overview(ctx, data) {
-  const london = data.london;
   return h('div', { class: 'stack' },
-    h('div', { class: 'card red stack-s' },
-      h('div', { class: 'kicker' }, 'LONDON SYSTEM'),
-      h('p', {}, london.summary),
-      h('div', { class: 'callout' }, h('span', { class: 'upper tiny' }, 'Why this first. '), london.why),
-      h('div', { class: 'grid grid-2', style: { marginTop: '4px' } },
-        h('div', {},
-          h('div', { class: 'kicker', style: { marginBottom: '6px' } }, 'THE SETUP'),
-          h('ul', { class: 'stack-s', style: { listStyle: 'square', paddingLeft: '18px' } },
-            ...london.setup.map((s) => h('li', { class: 'tiny' }, s))
-          )
-        ),
-        h('div', {},
-          h('div', { class: 'kicker', style: { marginBottom: '6px' } }, 'CORE IDEAS'),
-          h('ul', { class: 'stack-s', style: { listStyle: 'square', paddingLeft: '18px' } },
-            ...london.coreIdeas.map((s) => h('li', { class: 'tiny' }, s))
-          )
-        )
-      )
-    ),
-
-    h('div', { class: 'stack-s' },
-      h('div', { class: 'spread' },
-        h('h2', {}, 'Lines'),
-        h('span', { class: 'tiny muted mono' }, 'Read a line, then drill it from memory')
-      ),
-      h('div', { class: 'grid grid-2' },
-        ...london.lines.map((line) => {
-          const sans = lineSans(line);
-          const p = line.progress || { completed: false, bestPly: 0, drills: 0 };
-          const pPct = pct(p.bestPly, line.moves.length);
-          return h('div', { class: `line-card${p.completed ? ' done' : ''} stack-s` },
-            h('div', { class: 'spread' },
-              h('div', { class: 'line-name' }, line.name),
-              p.completed ? h('span', { class: 'tag red' }, 'Done') : h('span', { class: 'tag' }, 'Level ' + line.level)
-            ),
-            h('div', { class: 'line-sans' }, sans.join(' ')),
-            h('div', { class: 'progress-track', style: { height: '8px' } }, h('span', { style: { width: `${pPct}%` } })),
-            h('div', { class: 'spread' },
-              h('span', { class: 'tiny muted mono' }, p.completed ? `Drilled ${p.drills}\u00d7` : p.bestPly ? `${p.bestPly}/${line.moves.length} plies` : 'Not started'),
-              h('div', { class: 'row' },
-                h('button', { class: 'btn small', type: 'button', onclick: () => ctx.navigate(`openings/line/${line.id}`) }, 'Read'),
-                h('button', { class: 'btn small primary', type: 'button', onclick: () => ctx.navigate(`openings/drill/${line.id}`) }, 'Drill')
-              )
-            )
-          );
-        })
-      )
-    ),
+    ...courses(data).flatMap((course) => [courseCard(course), linesSection(ctx, course)]),
 
     h('div', { class: 'stack-s' },
       h('h2', {}, 'Other openings'),
@@ -139,13 +156,14 @@ function overview(ctx, data) {
 }
 
 function lineView(ctx, data, lineId) {
-  const line = data.london.lines.find((l) => l.id === lineId);
+  const line = allLines(data).find((l) => l.id === lineId);
   if (!line) return notFound();
   const sans = lineSans(line);
+  const viewSide = line.whiteMoves === false ? 'b' : 'w';
   let cursor = 0;
 
   const boardWrap = h('div', { class: 'board-wrap' });
-  const board = new Board(boardWrap, { orientation: 'w' });
+  const board = new Board(boardWrap, { orientation: viewSide });
   const noteEl = h('div', { class: 'note-box' });
   const movesHost = h('div');
   const trackEl = h('div', { class: 'progress-track', style: { height: '8px' } }, h('span'));
@@ -223,7 +241,7 @@ function lineView(ctx, data, lineId) {
 }
 
 function drillView(ctx, data, lineId) {
-  const line = data.london.lines.find((l) => l.id === lineId);
+  const line = allLines(data).find((l) => l.id === lineId);
   if (!line) return notFound();
   const sans = lineSans(line);
   const userColor = line.whiteMoves === false ? 'b' : 'w';
@@ -385,9 +403,12 @@ function drillView(ctx, data, lineId) {
     hintMove = null;
     message = 'Your move. Play the line from memory \u2014 the note explains the idea.';
     render();
+    if (state.turn !== userColor) opponentTurn();
   }
 
   render();
+  // A Black course line starts with White's move: play it so it is Black to move.
+  if (state.turn !== userColor) opponentTurn();
 
   const el = h('div', { class: 'stack' },
     h('div', { class: 'spread' },
@@ -406,7 +427,7 @@ function drillView(ctx, data, lineId) {
         ),
         h('div', { class: 'card stack-s' },
           h('div', { class: 'kicker' }, 'HOW TO DRILL'),
-          h('p', { class: 'tiny muted' }, 'You play White. Black answers automatically. Play each White move from memory; after one miss you get the note as a hint, after two you get the move. Finish the line once to mark it done.')
+          h('p', { class: 'tiny muted' }, `You play ${userColor === 'b' ? 'Black' : 'White'}. ${userColor === 'b' ? 'White' : 'Black'} answers automatically. Play each ${userColor === 'b' ? 'Black' : 'White'} move from memory; after one miss you get the note as a hint, after two you get the move. Finish the line once to mark it done.`)
         )
       )
     )

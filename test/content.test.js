@@ -23,27 +23,42 @@ function material(state, color) {
   return sum;
 }
 
-test('London lines: every move is legal, notes line up with moves', () => {
+test('opening courses: every move is legal, notes line up with moves', () => {
+  const courses = [openings.london, openings.caro];
   assert.ok(openings.london.lines.length >= 4);
+  assert.ok(openings.caro.lines.length >= 3);
   const ids = new Set();
-  for (const line of openings.london.lines) {
-    assert.ok(!ids.has(line.id), `duplicate line id ${line.id}`);
-    ids.add(line.id);
-    const s = startingPosition();
-    line.moves.forEach((uci, i) => {
-      const m = findMoveByUci(s, uci);
-      assert.ok(m, `${line.id}: move ${i + 1} (${uci}) is illegal after ${line.moves.slice(0, i).join(' ')}`);
-      assert.equal(pieceColor(m.piece), i % 2 === 0 ? 'w' : 'b', `${line.id}: ${uci} is not the right side to move`);
-      applyMove(s, m);
-    });
-    for (const [i, uci] of line.moves.entries()) {
-      if (i % 2 === 0) assert.ok(line.notes[uci], `${line.id}: white move ${uci} has no note`);
+  for (const course of courses) {
+    for (const line of course.lines) {
+      assert.ok(!ids.has(line.id), `duplicate line id ${line.id}`);
+      ids.add(line.id);
+      const s = startingPosition();
+      line.moves.forEach((uci, i) => {
+        const m = findMoveByUci(s, uci);
+        assert.ok(m, `${line.id}: move ${i + 1} (${uci}) is illegal after ${line.moves.slice(0, i).join(' ')}`);
+        assert.equal(pieceColor(m.piece), i % 2 === 0 ? 'w' : 'b', `${line.id}: ${uci} is not the right side to move`);
+        applyMove(s, m);
+      });
+      // The line must drill the side it is for: White moves on even indices, Black on odd ones.
+      const userParity = line.whiteMoves === false ? 1 : 0;
+      for (const [i, uci] of line.moves.entries()) {
+        if (i % 2 === userParity) assert.ok(line.notes[uci], `${line.id}: move ${uci} has no note`);
+      }
+      for (const key of Object.keys(line.notes)) {
+        assert.ok(line.moves.includes(key), `${line.id}: note for ${key} has no matching move`);
+      }
+      assert.ok(line.ideas.length >= 2, `${line.id}: needs ideas`);
     }
-    for (const key of Object.keys(line.notes)) {
-      assert.ok(line.moves.includes(key), `${line.id}: note for ${key} has no matching move`);
-    }
-    assert.ok(line.ideas.length >= 2, `${line.id}: needs ideas`);
   }
+});
+
+test('Caro-Kann course is for Black and starts 1.e4 c6 2.d4 d5', () => {
+  assert.equal(openings.caro.side, 'Black');
+  for (const line of openings.caro.lines) {
+    assert.equal(line.whiteMoves, false, `${line.id}: must drill Black's moves`);
+    assert.deepEqual(line.moves.slice(0, 4), ['e2e4', 'c7c6', 'd2d4', 'd7d5']);
+  }
+  assert.ok(!openings.others.some((o) => o.id === 'caro-kann'), 'caro-kann card moved into the course');
 });
 
 test('other openings: moves are legal', () => {
