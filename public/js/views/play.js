@@ -4,7 +4,8 @@ import { Board } from '../board.js';
 import {
   startingPosition, applyMove, findMoveByUci, toSan, uciOf, gameStatus, toFen
 } from '../chess/engine.js';
-import { getBotMove } from '../chess/bot-client.js';
+import { getBotMove, getReview } from '../chess/bot-client.js';
+import { evalText } from '../chess/coach.js';
 
 export default async function playView(ctx) {
   const levels = ctx.app.levels && ctx.app.levels.length ? ctx.app.levels : (await api.get('/api/bootstrap')).levels;
@@ -25,6 +26,7 @@ export default async function playView(ctx) {
   const boardWrap = h('div', { class: 'board-wrap' });
   const board = new Board(boardWrap, { onMove: onPlayerMove, orientation: playerColor });
   const statusEl = h('div', { class: 'note-box' }, 'Choose a level and press New game.');
+  const coachEl = h('div', { class: 'coach', hidden: true });
   const movesEl = h('div', { class: 'moves' });
 
   const levelSel = h('select', { class: 'select' },
@@ -142,10 +144,14 @@ export default async function playView(ctx) {
   function onPlayerMove(move) {
     if (over || thinking || state.turn !== playerColor) return;
     hint = null;
+    const fenBefore = toFen(state);
+    const uci = uciOf(move);
     pushMove(move);
     render();
     if (afterMove()) return;
-    startBot();
+    const gen = generation;
+    startBot(); // queued in the worker first so the reply stays fast
+    askReview(fenBefore, uci, gen);
   }
 
   async function finishGame() {
@@ -160,10 +166,9 @@ export default async function playView(ctx) {
         moves: history.map((m) => m.san),
         opening: 'London System'
       });
-      ctx.app.rating = res.rating;
       await ctx.reload().catch(() => {});
       const word = result === 'win' ? 'Win' : result === 'loss' ? 'Loss' : 'Draw';
-      toast(`${word}. Rating estimate: ${res.rating.value}`);
+      toast(word);
     } catch (e) {
       if (e.message !== 'unauthorized') toast('Could not save the game: ' + e.message);
     }
@@ -194,6 +199,7 @@ export default async function playView(ctx) {
     history = [];
     lastMove = null;
     hint = null;
+    hideCoach();
     const choice = colorSel.value;
     playerColor = choice === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : choice;
     board.setOrientation(playerColor);
@@ -205,6 +211,7 @@ export default async function playView(ctx) {
   function undoMove() {
     if (thinking || over || !history.length) return;
     generation++;
+    hideCoach();
     history.pop();
     rebuild();
     if (state.turn !== playerColor && history.length) {
@@ -251,6 +258,41 @@ export default async function playView(ctx) {
     render();
   }
 
+  // ── coach: verdict on each of your moves ──────────────────────
+  async function askReview(fen, uci, gen) {
+    let rev = null;
+    try {
+      rev = await getReview(fen, uci, 3);
+    } catch {
+      rev = null;
+    }
+    if (destroyed || gen !== generation || !rev) return;
+    showCoach(rev);
+  }
+
+  function showCoach(rev) {
+    const v = rev.verdict;
+    coachEl.className = `coach ${v.id}`;
+    coachEl.hidden = false;
+    const parts = [
+      h('span', { class: `coach-badge ${v.id}` }, v.label),
+      h('span', { class: 'coach-main' },
+        h('span', { class: 'coach-move' }, rev.san),
+        ' \u2014 ',
+        v.label.toLowerCase(),
+        h('span', { class: 'coach-eval' }, `  \u00b7  eval ${evalText(rev.evalAfter)}`)
+      )
+    ];
+    if (rev.tip) parts.push(h('span', { class: 'coach-tip' }, rev.tip));
+    coachEl.replaceChildren(...parts);
+  }
+
+  function hideCoach() {
+    coachEl.hidden = true;
+    coachEl.className = 'coach';
+    coachEl.replaceChildren();
+  }
+
   levelSel.addEventListener('change', levelChanged);
   setBlurb();
   newGame();
@@ -259,6 +301,7 @@ export default async function playView(ctx) {
     h('div', { class: 'stack' },
       boardWrap,
       statusEl,
+      coachEl,
       h('div', { class: 'controls-row' }, undoBtn, hintBtn, flipBtn, resignBtn)
     ),
     h('div', { class: 'stack' },
@@ -272,7 +315,7 @@ export default async function playView(ctx) {
       h('div', { class: 'card stack-s' },
         h('div', { class: 'kicker' }, 'MOVES'),
         movesEl,
-        h('p', { class: 'tiny muted' }, 'Click a piece, then click a red dot. The result is saved when the game ends and moves your rating estimate.')
+        h('p', { class: 'tiny muted' }, 'Drag a piece onto a dot, or click the piece and then the dot. After each of your moves the coach says how good it was and what was better.')
       )
     )
   );

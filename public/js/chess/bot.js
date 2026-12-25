@@ -9,7 +9,7 @@ import {
 } from './engine.js';
 
 const INF = 1e9;
-const MATE = 100000;
+export const MATE = 100000;
 const VAL = [0, 100, 320, 330, 500, 900, 0];
 
 // Piece-square tables, white's view, a8..h1 (Tomasz Michniewski's simplified
@@ -274,4 +274,21 @@ export function bestMoveAtDepth(state, depth) {
   const ctx = { deadline: Date.now() + 60000, nodes: 0, aborted: false };
   const scored = rootScores(state, depth, ctx, Math.random, 0);
   return scored.length ? scored[0] : null;
+}
+
+// Exact full-window score for every legal move (side to move's view, centipawns,
+// sorted best first). Used by the coach (coach.js): slower than chooseMove because
+// nothing is pruned at the root, so a bad move's real loss is not hidden.
+export function analyseMoves(state, depth = 3) {
+  const ctx = { deadline: Date.now() + 60000, nodes: 0, aborted: false };
+  const moves = orderMoves(legalMoves(state));
+  const scored = [];
+  for (const m of moves) {
+    const u = applyMove(state, m);
+    const score = -negamax(state, depth - 1, -INF, INF, 1, ctx);
+    undoMove(state, u);
+    scored.push({ move: m, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored;
 }

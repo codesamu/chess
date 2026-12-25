@@ -33,13 +33,13 @@ still needs the server, since that is where your data lives).
 
 | Section | What it does |
 | --- | --- |
-| Today | Goal bar 500 → 1200, estimated rating, streak, today's counts, next three plan items |
+| Today | Goal 500 → 1200, streak, today's counts, next three plan items |
 | Tactics | Interactive puzzle trainer, 12 puzzles across 7 themes (mates, back-rank, fork, pin, skewer, smothered mate, deflection). Missed puzzles return in 10 minutes, solved ones move to review |
 | Openings | The London System course: setup, core ideas, 4 annotated lines with step-through viewer and keyboard arrows, and a drill mode where you replay the line from memory. Plus 5 other openings as one-card summaries (Italian, Queen's Gambit, Sicilian, Caro-Kann, Ruy Lopez) |
-| Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Click-to-move board, legal move dots, promotion picker, take-back, hint, flip, resign. Finished games update the rating estimate |
+| Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Drag pieces onto a dot or click-to-move (chess.com style), promotion picker, take-back, hint, flip, resign. After each of your moves the coach says Best move / Excellent / Good / Inaccuracy / Mistake / Blunder and names the better move when there was one |
 | Clock | Chess clock for a real board: presets 1+0 to 30+0, custom minutes + increment, tap-to-switch, increment, flag detection, pause, keyboard (Space, P, R) |
 | Plan | The 500 → 1200 study plan in 4 phases with tickable checklist, weekly routine, rules, free resources |
-| Progress | Rating estimate line with 1200 goal line, 5-week activity grid, puzzle accuracy and per-theme bars, recent bot games, JSON backup |
+| Progress | Totals, 5-week activity grid, puzzle accuracy and per-theme bars, recent bot games, JSON backup |
 
 ## How the bot works
 
@@ -52,6 +52,12 @@ for captures, MVV-LVA move ordering, iterative deepening under a time cap, and a
 piece-square evaluation with bishop-pair and pawn-structure terms. Weak levels add score
 noise and a blunder chance; every level still takes a mate in 1. It runs in a Web Worker so
 the page never freezes.
+
+`public/js/chess/coach.js` is the move reviewer. It runs a fixed-depth, full-window search
+from the position before your move, finds the best move and the move you played, and scores
+the loss in centipawns: Best move (played the top move), Excellent (< 20), Good (< 50),
+Inaccuracy (< 100), Mistake (< 250), Blunder (≥ 250). It gives a tip when a better move
+existed (`Better was Nf3.`) or a mate was missed (`You had a forced mate: ...`).
 
 ## Data
 
@@ -87,7 +93,9 @@ queue, summary).
 
 - Single user by design: no roles, no sharing, no online play. Play people on chess.com or
   lichess, and keep this app for learning and practice.
-- The rating estimate is a training gauge, not a chess.com rating.
+- There is no rating number on screen, by choice: the coach verdicts, activity grid, puzzle
+  accuracy and game results are the progress. The server still keeps an internal Elo estimate
+  in `/api/bootstrap` and `/api/progress` (rating history is recorded), but no view shows it.
 - Passphrase rate limiting is in memory (8 failures / IP / 10 min). Put it behind the tunnel or
   a reverse proxy if you expose it.
 - Design: black `#0A0B0D`, white `#F4F2ED`, red `#FA0511`; Akira Expanded headings and Switzer

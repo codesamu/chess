@@ -106,9 +106,8 @@ export default async function tacticsView(ctx) {
           streak: res.progress.streak,
           lastResult: res.progress.lastResult
         };
-        ctx.app.rating = res.rating;
         await ctx.reload().catch(() => {});
-        if (res.firstSolve) toast(`First solve \u2014 rating estimate: ${res.rating.value}`);
+        if (res.firstSolve) toast('First solve.');
         render();
       })
       .catch((e) => {

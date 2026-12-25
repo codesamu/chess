@@ -29,7 +29,7 @@ const VIEWS = {
   progress: progressView
 };
 
-export const app = { bootstrap: null, settings: null, rating: null, levels: [] };
+export const app = { bootstrap: null, settings: null, levels: [] };
 let currentCleanup = null;
 
 export function navigate(path) {
@@ -42,22 +42,7 @@ async function reload() {
   const b = await api.get('/api/bootstrap');
   app.bootstrap = b;
   app.settings = b.settings;
-  app.rating = b.rating;
   app.levels = b.levels || [];
-  paintSide();
-}
-
-function paintSide() {
-  const num = document.getElementById('side-rating');
-  const fill = document.getElementById('side-goal-fill');
-  const note = document.getElementById('side-goal-note');
-  if (!num || !fill || !note || !app.rating) return;
-  const r = app.rating;
-  num.textContent = String(r.value);
-  num.classList.toggle('up', r.value >= r.goal);
-  const p = Math.max(0, Math.min(100, Math.round(((r.value - r.start) / (r.goal - r.start)) * 100)));
-  fill.style.width = `${p}%`;
-  note.textContent = r.value >= r.goal ? 'Goal reached — keep climbing.' : `Goal ${r.goal} · ${r.goal - r.value} to go`;
 }
 
 function setActive(id) {
@@ -126,12 +111,6 @@ function buildShell() {
           )
         ),
         h('div', { class: 'side-foot' },
-          h('div', { class: 'side-rating' },
-            h('div', { class: 'kicker' }, 'EST. RATING'),
-            h('div', { class: 'side-rating-num', id: 'side-rating' }, '...'),
-            h('div', { class: 'goal-track' }, h('span', { id: 'side-goal-fill', style: { width: '0%' } })),
-            h('div', { class: 'tiny muted', id: 'side-goal-note', style: { marginTop: '6px' } }, 'Goal 1200')
-          ),
           h('button', { class: 'btn small ghost', type: 'button', onclick: logout }, h('span', { html: icon('logout', 14) }), 'Log out')
         )
       ),
@@ -144,7 +123,6 @@ function buildShell() {
       )
     )
   );
-  paintSide();
 }
 
 async function enterApp() {

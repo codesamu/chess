@@ -1,17 +1,14 @@
 import { api } from '../api.js';
-import { h, icon, pct } from '../ui.js';
+import { h, icon } from '../ui.js';
 
 export default async function todayView(ctx) {
   const [b, planRes] = await Promise.all([api.get('/api/bootstrap'), api.get('/api/plan')]);
   ctx.app.bootstrap = b;
   ctx.app.settings = b.settings;
-  ctx.app.rating = b.rating;
   ctx.app.levels = b.levels || [];
 
-  const rating = b.rating;
   const today = b.today || { puzzles: 0, solved: 0, games: 0, wins: 0, drills: 0 };
   const counts = b.counts;
-  const goalPct = pct(rating.value - rating.start, rating.goal - rating.start);
   const lastLevel = (b.levels || []).find((l) => l.id === b.settings.lastLevel) || (b.levels || [])[3] || { name: 'Sharp', elo: 1200 };
 
   const nextItems = [];
@@ -37,22 +34,9 @@ export default async function todayView(ctx) {
 
   return h('div', { class: 'stack' },
     h('div', { class: 'card red stack' },
-      h('div', { class: 'spread' },
-        h('div', {},
-          h('div', { class: 'kicker' }, 'THE GOAL'),
-          h('h2', {}, `${rating.start} \u2192 ${rating.goal}`)
-        ),
-        h('div', { style: { textAlign: 'right' } },
-          h('div', { class: 'kicker', style: { justifyContent: 'flex-end' } }, 'EST. RATING'),
-          h('div', { class: 'stat-num red', style: { fontSize: '40px' } }, String(rating.value))
-        )
-      ),
-      h('div', { class: 'progress-track', style: { height: '18px' } }, h('span', { style: { width: `${goalPct}%` } })),
-      h('div', { class: 'spread tiny mono muted' },
-        h('span', {}, `${goalPct}% of the way`),
-        h('span', {}, rating.value >= rating.goal ? 'Goal reached — keep going.' : `${rating.goal - rating.value} points to go`)
-      ),
-      h('p', { class: 'tiny muted' }, `${hello}${name ? `, ${name}` : ''}. ${rating.value >= rating.goal ? 'You hit 1200. Now make it stick.' : 'Win bot games and solve puzzles to move the estimate. It starts at 500.'}`)
+      h('div', { class: 'kicker' }, 'THE GOAL'),
+      h('h2', {}, '500 \u2192 1200'),
+      h('p', { class: 'tiny muted' }, `${hello}${name ? `, ${name}` : ''}. Play bot games and look at what the coach says about each move. Solve puzzles until they come easy. The number comes from your play, not from this page.`)
     ),
 
     h('div', { class: 'grid grid-3' },

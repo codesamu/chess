@@ -1,6 +1,10 @@
 // The interactive board used by play, openings and tactics.
 // It does not own the position: the host view owns the state and re-renders
 // the board after it applies a move in onMove(move).
+//
+// A move is made either by clicking (piece, then target square) or by dragging
+// the piece onto a target square, like chess.com. Pointer events cover mouse,
+// pen and touch; the dragged piece is a floating copy that follows the pointer.
 
 import { legalMoves, pieceColor, pieceType, squareName, findKing, inCheck } from './chess/engine.js';
 
@@ -10,6 +14,7 @@ import { legalMoves, pieceColor, pieceType, squareName, findKing, inCheck } from
 const PIECE_CODE = { 1: 'P', 2: 'N', 3: 'B', 4: 'R', 5: 'Q', 6: 'K' };
 const PIECE_NAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen', 6: 'king' };
 const pieceSrc = (color, type) => `/pieces/cburnett/${color}${PIECE_CODE[type]}.svg`;
+const DRAG_START_PX = 5;
 
 export class Board {
   constructor(host, { onMove, orientation = 'w' } = {}) {
@@ -23,11 +28,17 @@ export class Board {
     this.hint = null;
     this.interactive = true;
     this.promo = null;
+    this.drag = null;
+    this.dragOrigin = null;
+    this.justDragged = false;
     this.el = document.createElement('div');
     this.el.className = 'board';
     this.el.setAttribute('role', 'grid');
     this.el.setAttribute('aria-label', 'Chess board');
     this.el.addEventListener('click', (e) => this.onClick(e));
+    this.el.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+    this.onPointerMove = this.onPointerMove.bind(this);
+    this.onPointerUp = this.onPointerUp.bind(this);
     this.host.append(this.el);
   }
 
@@ -57,6 +68,7 @@ export class Board {
   }
 
   onClick(e) {
+    if (this.justDragged) return;
     const promoBtn = e.target.closest('[data-promo]');
     if (promoBtn && this.promo) {
       const type = Number(promoBtn.dataset.promo);
@@ -76,16 +88,7 @@ export class Board {
     if (this.selected !== null && this.targets.length) {
       const target = this.targets.find((t) => t.to === sq);
       if (target) {
-        const candidates = this.targets.filter((t) => t.to === sq);
-        this.selected = null;
-        this.targets = [];
-        if (candidates.length > 1 && candidates[0].promo) {
-          this.promo = { candidates, color: pieceColor(candidates[0].piece) };
-          this.render();
-          return;
-        }
-        this.render();
-        this.onMove(candidates[0]);
+        this.applyTarget(sq);
         return;
       }
     }
@@ -101,6 +104,105 @@ export class Board {
       return;
     }
     if (this.selected !== null) this.clearSelection();
+  }
+
+  // Play the move onto sq, or open the promotion picker when there is a choice.
+  // Shared by click-to-move and drag-and-drop.
+  applyTarget(sq) {
+    const candidates = this.targets.filter((t) => t.to === sq);
+    if (!candidates.length) return;
+    this.selected = null;
+    this.targets = [];
+    if (candidates.length > 1 && candidates[0].promo) {
+      this.promo = { candidates, color: pieceColor(candidates[0].piece) };
+      this.render();
+      return;
+    }
+    this.render();
+    this.onMove(candidates[0]);
+  }
+
+  // ── drag and drop ─────────────────────────────────────────────
+  onPointerDown(e) {
+    if (!this.interactive || !this.state || this.promo || e.button > 0) return;
+    const sqEl = e.target.closest('.sq');
+    if (!sqEl || sqEl.dataset.sq === undefined) return;
+    const sq = Number(sqEl.dataset.sq);
+    const piece = this.state.board[sq];
+    if (!piece || pieceColor(piece) !== this.state.turn) return;
+    const rect = sqEl.getBoundingClientRect();
+    this.drag = {
+      from: sq,
+      piece,
+      startX: e.clientX,
+      startY: e.clientY,
+      size: rect.width,
+      active: false,
+      el: null
+    };
+    window.addEventListener('pointermove', this.onPointerMove);
+    window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.onPointerUp);
+  }
+
+  onPointerMove(e) {
+    const d = this.drag;
+    if (!d) return;
+    if (!d.active) {
+      if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < DRAG_START_PX) return;
+      d.active = true;
+      this.dragOrigin = d.from;
+      this.selected = d.from;
+      this.targets = legalMoves(this.state).filter((m) => m.from === d.from);
+      this.render();
+      const img = document.createElement('img');
+      img.className = 'drag-piece';
+      img.src = pieceSrc(pieceColor(d.piece), pieceType(d.piece));
+      img.alt = '';
+      img.draggable = false;
+      img.style.width = `${d.size}px`;
+      img.style.height = `${d.size}px`;
+      document.body.append(img);
+      d.el = img;
+    }
+    if (e.cancelable) e.preventDefault();
+    d.el.style.transform = `translate(${e.clientX - d.size / 2}px, ${e.clientY - d.size / 2}px)`;
+  }
+
+  onPointerUp(e) {
+    const d = this.drag;
+    if (!d) return;
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('pointercancel', this.onPointerUp);
+    this.drag = null;
+    if (!d.active) return; // a plain click: onClick handles it
+    // The click that follows this pointerup belongs to the drag, not to a square.
+    this.justDragged = true;
+    setTimeout(() => { this.justDragged = false; }, 0);
+    if (d.el) d.el.remove();
+    this.dragOrigin = null;
+
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const sqEl = hit && hit.closest ? hit.closest('.sq') : null;
+    const to = sqEl && sqEl.dataset.sq !== undefined ? Number(sqEl.dataset.sq) : -1;
+
+    if (to === d.from) {
+      // Dropped where it started: keep the piece selected, ready for a click target.
+      this.render();
+      return;
+    }
+    if (to >= 0 && this.targets.some((t) => t.to === to)) {
+      this.applyTarget(to);
+      return;
+    }
+    // Dropped on another own piece: select that piece. Anything else snaps back.
+    const other = to >= 0 ? this.state.board[to] : 0;
+    if (other && pieceColor(other) === this.state.turn) {
+      this.selected = to;
+      this.targets = legalMoves(this.state).filter((m) => m.from === to);
+    }
+    this.render();
   }
 
   flashBad() {
@@ -126,6 +228,7 @@ export class Board {
       const classes = ['sq', (r + f) % 2 === 0 ? 'light' : 'dark'];
       if (!this.interactive) classes.push('static');
       if (this.selected === sq) classes.push('selected');
+      if (this.dragOrigin === sq) classes.push('drag-origin');
       if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) classes.push('last');
       if (this.hint && (this.hint.from === sq || this.hint.to === sq)) classes.push('hint');
       if (sq === checkSq) classes.push('check');
