@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import content, { COURSES, findLine, findPuzzle, planItemIds } from './content.js';
+import content, { COURSES, openingGuides, counterGuides, allGuides, findLine, findPuzzle, planItemIds } from './content.js';
 import { hasPassword, setPassword, verifyPassword, sessionCookie, clearCookie, isAuthed } from './auth.js';
 import {
   eloNext, puzzleRating, schedulePuzzle, summarize, addActivity, pickPuzzleQueue, dayKey
@@ -105,6 +105,10 @@ const routes = [
         puzzlesDue: sum.puzzles.due,
         linesTotal: sum.openings.total,
         linesCompleted: sum.openings.completed,
+        guidesTotal: sum.library.guidesTotal,
+        guidesRead: sum.library.guidesRead,
+        gamesTotal: sum.library.gamesTotal,
+        gamesStudied: sum.library.gamesStudied,
         planTotal: sum.plan.total,
         planChecked: sum.plan.checked
       },
@@ -120,6 +124,47 @@ const routes = [
     if (Number.isInteger(body.lastLevel) && body.lastLevel >= 1 && body.lastLevel <= 6) st.lastLevel = body.lastLevel;
     store.save();
     send(res, 200, { settings: st });
+  }],
+
+  // The reading library: modern opening guides, counters and annotated real games.
+  ['GET', /^\/api\/library$/, ({ res }) => {
+    const recs = store.state.openings;
+    const learn = store.state.learn || {};
+    const withLineProgress = (l) => ({
+      ...l,
+      progress: {
+        completed: Boolean(recs[l.id]?.completed),
+        bestPly: recs[l.id]?.bestPly || 0,
+        drills: recs[l.id]?.drills || 0,
+        last: recs[l.id]?.last || 0
+      }
+    });
+    const withGuide = (g) => ({
+      ...g,
+      read: Boolean(learn[g.id]),
+      lines: (g.lines || []).map(withLineProgress)
+    });
+    send(res, 200, {
+      openings: openingGuides().map(withGuide),
+      counters: counterGuides().map(withGuide),
+      games: (content.library.games || []).map((g) => ({ ...g, studied: Boolean(learn[g.id]) })),
+      others: content.openings.others,
+      progress: { read: Object.keys(learn).length }
+    });
+  }],
+
+  ['POST', /^\/api\/library\/read$/, ({ res, body }) => {
+    const id = typeof body.id === 'string' ? body.id : '';
+    const known = allGuides().some((g) => g.id === id) || (content.library.games || []).some((g) => g.id === id);
+    if (!known) throw fail(404, 'Unknown guide or game.');
+    if (!store.state.learn) store.state.learn = {};
+    if (body.read === false) delete store.state.learn[id];
+    else {
+      store.state.learn[id] = true;
+      addActivity(store.state.activity, now(), 'drills', 0);
+    }
+    store.save();
+    send(res, 200, { learn: store.state.learn });
   }],
 
   ['GET', /^\/api\/openings$/, ({ res }) => {

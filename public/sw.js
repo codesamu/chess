@@ -1,4 +1,4 @@
-const CACHE = 'chess-v6';
+const CACHE = 'chess-v7';
 
 const ASSETS = [
   '/',
@@ -11,9 +11,9 @@ const ASSETS = [
   '/icons/icon-180.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/fonts/ebgaramond-latin.woff2',
-  '/fonts/ebgaramond-italic-latin.woff2',
-  '/fonts/playfair-display-latin.woff2',
+  '/fonts/instrument-sans-latin.woff2',
+  '/fonts/instrument-sans-italic-latin.woff2',
+  '/fonts/bricolage-grotesque-latin.woff2',
   '/pieces/cburnett/wK.svg',
   '/pieces/cburnett/wQ.svg',
   '/pieces/cburnett/wR.svg',
@@ -30,6 +30,7 @@ const ASSETS = [
   '/js/api.js',
   '/js/ui.js',
   '/js/board.js',
+  '/js/lesson.js',
   '/js/chess/engine.js',
   '/js/chess/bot.js',
   '/js/chess/bot-worker.js',
@@ -39,8 +40,9 @@ const ASSETS = [
   '/js/chess/pgn.js',
   '/js/views/auth.js',
   '/js/views/today.js',
-  '/js/views/tactics.js',
   '/js/views/openings.js',
+  '/js/views/counters.js',
+  '/js/views/games.js',
   '/js/views/play.js',
   '/js/views/review.js',
   '/js/views/clock.js',

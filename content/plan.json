@@ -1,6 +1,6 @@
 {
   "title": "500 → 1200: the plan",
-  "intro": "Four phases. Each one has a job and a checklist. Move on when every box is ticked and the bot test at the bottom of the phase is passed — not after a fixed number of weeks.",
+  "intro": "Four phases. Each one has a job and a checklist. Move on when every box is ticked and you can play the ideas without looking — not after a fixed number of weeks.",
   "phases": [
     {
       "id": "p1",
@@ -10,36 +10,35 @@
       "items": [
         { "id": "p1-check", "text": "Before every move, ask: is ANY of my pieces attacked? Then: is my king safe? Then: what does the opponent threaten next?" },
         { "id": "p1-slow", "text": "Play only 15+10 or slower this phase. Blitz hides your blunders; slow games show them." },
-        { "id": "p1-puzzles", "text": "Do 5 tactics puzzles every day in the Tactics tab. No timer. Say the pattern out loud before you click." },
-        { "id": "p1-review", "text": "After every game, find the FIRST move that lost material. That move is what you practise today." },
+        { "id": "p1-read", "text": "Read one opening guide in Openings. Learn the setup and the first six moves, not twenty." },
+        { "id": "p1-review", "text": "After every game, review it in Review and find the FIRST move that lost material. That move is what you practise today." },
         { "id": "p1-develop", "text": "Develop knights and bishops before moving the same piece twice. Castle by move 10." }
       ]
     },
     {
       "id": "p2",
       "range": "700–900",
-      "title": "Win pieces with one-move tactics",
-      "summary": "Learn five patterns until you see them without thinking: fork, pin, skewer, double attack, back-rank mate.",
+      "title": "Know your openings and their counters",
+      "summary": "Pick one opening for White and one for Black from the Openings page. Then read how opponents will try to counter them.",
       "items": [
-        { "id": "p2-patterns", "text": "Read the theme definitions in the Tactics tab. Be able to give an example of each of the five patterns." },
-        { "id": "p2-daily", "text": "Solve 10 puzzles a day. Every puzzle you miss comes back tomorrow until you get it right first try." },
-        { "id": "p2-forcing", "text": "Every move, check forcing moves first: checks, captures, threats — yours, then theirs." },
-        { "id": "p2-lastmove", "text": "After the opponent moves, ask: what did that move stop defending or weaken?" },
-        { "id": "p2-london-main", "text": "Drill the London main line (vs ...Be7) in the Openings tab until you can play all your moves without a hint." }
+        { "id": "p2-white", "text": "Choose your White opening (London System or Italian Game) and read the guide from start to finish." },
+        { "id": "p2-black", "text": "Choose your Black defence (Caro-Kann or Sicilian) and read the guide from start to finish." },
+        { "id": "p2-counter", "text": "Read the counter guide for your own opening. Know what your opponent will try against you." },
+        { "id": "p2-drill", "text": "Drill the main line once with the Drill button until you can play your side without a hint." },
+        { "id": "p2-forcing", "text": "Every move, check forcing moves first: checks, captures, threats — yours, then theirs." }
       ]
     },
     {
       "id": "p3",
       "range": "900–1100",
-      "title": "Play a real London setup",
-      "summary": "One opening, four Black replies, one attacking plan. You should reach the London position by move 8 without thinking.",
+      "title": "Learn from real games",
+      "summary": "Openings only make sense when you see the plans in real games. Read the annotated games and connect them to your own play.",
       "items": [
-        { "id": "p3-setup", "text": "Know the setup by heart: d4, Nf3, Bf4, e3, Bd3, Nbd2, c3, 0-0, then Ne5 / f4 or Qb3." },
-        { "id": "p3-be7", "text": "vs ...Be7: jump to Ne5, play f4 and look at the kingside for Qf3 / Qh5." },
-        { "id": "p3-bd6", "text": "vs ...Bd6: trade bishops (Bxg3 hxg3), use the open h-file — and do NOT play Ne5 while the bishop is still on d6." },
-        { "id": "p3-g6", "text": "vs ...g6 and ...c5: defend d4 with c3 and Nd2, then play Qb3 and Ne5." },
-        { "id": "p3-games", "text": "Play 3 bot games a week using the London: one vs Rookie (600) to score, one vs Club (1000), one vs Sharp (1200)." },
-        { "id": "p3-trade", "text": "When you are ahead in material, trade pieces. When the centre is closed, attack on the side your pawns point at." }
+        { "id": "p3-games", "text": "Study two real games in the Real games section. Step through every move before you read the note." },
+        { "id": "p3-plan", "text": "In your own games, write down the plan after the opening: which file, which pawn break, which piece to trade." },
+        { "id": "p3-setup", "text": "Reach your opening setup by move 8 without thinking. If you cannot, read the guide again." },
+        { "id": "p3-review", "text": "Review one of your own chess.com games every week. Find the first mistake and the better move." },
+        { "id": "p3-play", "text": "Play 3 bot games a week: one easy (Club, 1000), one medium (Sharp, 1200), one slow game against a person if you can." }
       ]
     },
     {
@@ -52,25 +51,25 @@
         { "id": "p4-endgame", "text": "In a pawn endgame, remember the king must go in FRONT of its pawn when walking it to the 8th rank." },
         { "id": "p4-sharp", "text": "Beat the 1200 Sharp bot 3 games in a row (15+10), or score at least 5/10 across all bot levels." },
         { "id": "p4-noblunder", "text": "No queen for rook trades, no bishop for a pawn, no piece sacrifice without a forced mate." },
-        { "id": "p4-review", "text": "After every loss, write one sentence: \"I lost because I ...\". Fix that one thing in the next game." }
+        { "id": "p4-review", "text": "After every loss, review the game and write one sentence: \"I lost because I ...\". Fix that one thing in the next game." }
       ]
     }
   ],
   "routine": [
-    { "when": "Every day (20 min)", "what": "5–10 tactics puzzles, slow. Look at the whole board before each move." },
-    { "when": "3× per week", "what": "One 15+10 game vs a bot or a person, then 5 minutes reviewing the first blunder." },
-    { "when": "2× per week", "what": "Drill one London line (Openings → Drill) until it is automatic." },
-    { "when": "Weekly", "what": "Play the Sharp (1200) bot once, check the Progress page, and set the next week's focus." }
+    { "when": "Every day (20 min)", "what": "Read one opening or counter guide. Then play one slow game with the plan in your head." },
+    { "when": "3× per week", "what": "One 15+10 game vs the bot or a person, then review the first blunder in Review." },
+    { "when": "2× per week", "what": "Drill one line (Openings or Counters → Drill) until it is automatic." },
+    { "when": "Weekly", "what": "Study one real game in Real games, then check Progress and set the next week's focus." }
   ],
   "rules": [
     "Do not play faster than 10+0 while learning. Real-board game? Use the Clock tab with the same time control.",
-    "A puzzle you get by guessing teaches nothing. Solve it once slowly, then solve it again another day.",
+    "Read one opening guide before you drill it. A move you understand is easier to remember than a move you copied.",
     "Losing to a bot is free information. Find the first mistake before you start the next game.",
     "The opening is 8 moves. The game is 40. Most of your points are in the other 32."
   ],
   "resources": [
-    { "name": "Lichess puzzles", "where": "lichess.org/training", "why": "Free tactics trainer with unlimited puzzles and theme filters." },
-    { "name": "Lichess study", "where": "lichess.org/study", "why": "Free, no ads. Good for reading annotated London games." },
-    { "name": "Your own bot games", "where": "Play tab", "why": "Every level is a real engine: win at 600, then 800, then 1000 — no subscription." }
+    { "name": "Lichess study", "where": "lichess.org/study", "why": "Free, no ads. Good for reading annotated games by opening." },
+    { "name": "Chessgames", "where": "chessgames.com", "why": "Large database of real master games; search by opening and year." },
+    { "name": "Your own bot games", "where": "Play the bot", "why": "Every level is a real engine: win at 600, then 800, then 1000 — no subscription." }
   ]
 }

@@ -139,6 +139,22 @@ export function summarize(db, content, now) {
   for (const phase of content.plan.phases) for (const item of phase.items) planIds.push(item.id);
   const planChecked = planIds.filter((id) => db.plan[id]).length;
 
+  // Reading library: guides (openings + counters) and annotated real games.
+  const lib = content.library || { openings: [], counters: [], games: [] };
+  const openingKeys = ['london', 'caro'].filter((k) => content.openings?.[k]);
+  const guideIds = new Set([
+    ...openingKeys.map((k) => content.openings[k].id || k),
+    ...(lib.openings || []).map((g) => g.id),
+    ...(lib.counters || []).map((g) => g.id)
+  ]);
+  const learn = db.learn || {};
+  const library = {
+    guidesTotal: guideIds.size,
+    guidesRead: [...guideIds].filter((id) => learn[id]).length,
+    gamesTotal: (lib.games || []).length,
+    gamesStudied: (lib.games || []).filter((g) => learn[g.id]).length
+  };
+
   return {
     today: todayAny,
     streak: computeStreak(db.activity || {}, now),
@@ -154,6 +170,7 @@ export function summarize(db, content, now) {
     },
     games: { total: games.length, wins, draws, losses },
     openings: { total: lines.length, completed: completedLines },
+    library,
     plan: { total: planIds.length, checked: planChecked }
   };
 }

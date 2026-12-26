@@ -42,7 +42,9 @@ const ICONS = {
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   flag: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
-  flip: '<path d="M7 4L3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/>'
+  flip: '<path d="M7 4L3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/>',
+  shield: '<path d="M12 3l8 3.5V12c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6.5z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  games: '<rect x="3" y="5" width="18" height="15" rx="0"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 14h.01M15 14h.01M9 17h6"/>'
 };
 
 export function icon(name, size = 18) {

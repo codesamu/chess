@@ -10,6 +10,7 @@ import {
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'content');
 const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
 const openings = read('openings.json');
+const library = read('library.json');
 const tactics = read('tactics.json');
 const plan = read('plan.json');
 
@@ -59,6 +60,65 @@ test('Caro-Kann course is for Black and starts 1.e4 c6 2.d4 d5', () => {
     assert.deepEqual(line.moves.slice(0, 4), ['e2e4', 'c7c6', 'd2d4', 'd7d5']);
   }
   assert.ok(!openings.others.some((o) => o.id === 'caro-kann'), 'caro-kann card moved into the course');
+});
+
+test('library: opening and counter guides replay legally with notes on every move', () => {
+  const guides = [...library.openings, ...library.counters];
+  assert.ok(library.openings.length >= 3, 'at least three modern openings');
+  assert.ok(library.counters.length >= 5, 'a counter guide for each main opening');
+  const ids = new Set();
+  for (const guide of guides) {
+    assert.ok(!ids.has(guide.id), `duplicate guide id ${guide.id}`);
+    ids.add(guide.id);
+    assert.ok(guide.summary && guide.side, `${guide.id}: needs summary and side`);
+    assert.ok((guide.setup || guide.plan || []).length >= 3, `${guide.id}: needs setup or plan points`);
+    assert.ok(guide.lines.length >= 2, `${guide.id}: needs at least two lines`);
+    for (const line of guide.lines) {
+      assert.ok(!ids.has(line.id), `duplicate line id ${line.id}`);
+      ids.add(line.id);
+      const s = startingPosition();
+      line.moves.forEach((uci, i) => {
+        const m = findMoveByUci(s, uci);
+        assert.ok(m, `${line.id}: move ${i + 1} (${uci}) is illegal`);
+        assert.equal(pieceColor(m.piece), i % 2 === 0 ? 'w' : 'b', `${line.id}: ${uci} is not the right side to move`);
+        applyMove(s, m);
+      });
+      const userParity = line.whiteMoves === false ? 1 : 0;
+      for (const [i, uci] of line.moves.entries()) {
+        if (i % 2 === userParity) assert.ok(line.notes[uci], `${line.id}: drilled move ${uci} has no note`);
+      }
+      const missing = line.moves.filter((uci) => !line.notes[uci]);
+      assert.equal(missing.length, 0, `${line.id}: ${missing.length} moves with no note`);
+      for (const key of Object.keys(line.notes)) assert.ok(line.moves.includes(key), `${line.id}: note for ${key} has no move`);
+      assert.ok(line.ideas.length >= 2, `${line.id}: needs ideas`);
+    }
+  }
+});
+
+test('library: real games replay legally and carry notes and a lesson', () => {
+  assert.ok(library.games.length >= 4, 'at least four real games');
+  const ids = new Set();
+  for (const g of library.games) {
+    assert.ok(!ids.has(g.id), `duplicate game id ${g.id}`);
+    ids.add(g.id);
+    assert.ok(g.name && g.white && g.black && g.result && g.opening && g.lesson, `${g.id}: missing header or lesson`);
+    const s = startingPosition();
+    g.moves.forEach((uci, i) => {
+      const m = findMoveByUci(s, uci);
+      assert.ok(m, `${g.id}: move ${i + 1} (${uci}) is illegal`);
+      applyMove(s, m);
+    });
+    assert.ok(Object.keys(g.notes).length >= 6, `${g.id}: needs notes`);
+    for (const key of Object.keys(g.notes)) assert.ok(g.moves.includes(key), `${g.id}: note for ${key} has no move`);
+  }
+  for (const id of ['opera-game', 'legals-mate', 'reti-tartakower']) {
+    const g = library.games.find((x) => x.id === id);
+    const s = startingPosition();
+    for (const uci of g.moves) applyMove(s, findMoveByUci(s, uci));
+    const end = gameStatus(s);
+    assert.equal(end.over, true, `${id}: should end the game`);
+    assert.equal(end.reason, 'checkmate', `${id}: should end in checkmate`);
+  }
 });
 
 test('other openings: moves are legal', () => {

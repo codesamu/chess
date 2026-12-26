@@ -2,29 +2,50 @@ import { api, onUnauth } from './api.js';
 import { h, icon, errorBox } from './ui.js';
 import authView from './views/auth.js';
 import todayView from './views/today.js';
-import tacticsView from './views/tactics.js';
 import openingsView from './views/openings.js';
+import countersView from './views/counters.js';
+import gamesView from './views/games.js';
 import playView from './views/play.js';
 import reviewView from './views/review.js';
 import clockView from './views/clock.js';
 import planView from './views/plan.js';
 import progressView from './views/progress.js';
 
+// Grouped navigation, no numbered steps. Each group is a small label + its links.
 const NAV = [
-  { id: 'today', label: 'Today', kicker: '01' },
-  { id: 'tactics', label: 'Tactics', kicker: '02' },
-  { id: 'openings', label: 'Openings', kicker: '03' },
-  { id: 'play', label: 'Play bot', kicker: '04' },
-  { id: 'review', label: 'Review', kicker: '05' },
-  { id: 'clock', label: 'Clock', kicker: '06' },
-  { id: 'plan', label: 'Plan', kicker: '07' },
-  { id: 'progress', label: 'Progress', kicker: '08' }
+  {
+    group: 'Learn',
+    items: [
+      { id: 'today', label: 'Home', icon: 'home', sub: 'Openings, counters and real games.' },
+      { id: 'openings', label: 'Openings', icon: 'book', sub: 'Read the modern main lines.' },
+      { id: 'counters', label: 'Counters', icon: 'shield', sub: 'How to meet the openings you face.' },
+      { id: 'games', label: 'Real games', icon: 'games', sub: 'Annotated games and the plans behind them.' }
+    ]
+  },
+  {
+    group: 'Play',
+    items: [
+      { id: 'play', label: 'Play the bot', icon: 'bot', sub: 'Practise against a built-in engine.' },
+      { id: 'review', label: 'Review', icon: 'target', sub: 'Check your own games move by move.' },
+      { id: 'clock', label: 'Clock', icon: 'clock', sub: 'A simple clock for a real board.' }
+    ]
+  },
+  {
+    group: 'Track',
+    items: [
+      { id: 'plan', label: 'Study plan', icon: 'list', sub: '500 to 1200, in four phases.' },
+      { id: 'progress', label: 'Progress', icon: 'chart', sub: 'What you have studied and played.' }
+    ]
+  }
 ];
+
+const NAV_ITEMS = NAV.flatMap((g) => g.items);
 
 const VIEWS = {
   today: todayView,
-  tactics: tacticsView,
   openings: openingsView,
+  counters: countersView,
+  games: gamesView,
   play: playView,
   review: reviewView,
   clock: clockView,
@@ -50,11 +71,11 @@ async function reload() {
 
 function setActive(id) {
   document.querySelectorAll('.nav-item').forEach((a) => a.classList.toggle('active', a.dataset.nav === id));
-  const item = NAV.find((n) => n.id === id) || NAV[0];
+  const item = NAV_ITEMS.find((n) => n.id === id) || NAV_ITEMS[0];
   const t = document.getElementById('view-title');
-  const k = document.getElementById('view-kicker');
+  const s = document.getElementById('view-sub');
   if (t) t.textContent = item.label;
-  if (k) k.textContent = item.kicker;
+  if (s) s.textContent = item.sub || '';
 }
 
 async function route() {
@@ -99,17 +120,22 @@ function buildShell() {
     h('div', { class: 'app' },
       h('aside', { class: 'sidebar' },
         h('a', { class: 'brand', href: '#/today' },
-          h('div', { class: 'brand-mark' }, '\u265E'),
+          h('div', { class: 'brand-mark', html: icon('book', 22) }),
           h('div', {},
             h('div', { class: 'brand-title' }, 'CHESS'),
-            h('div', { class: 'brand-goal' }, '500 \u2192 1200')
+            h('div', { class: 'brand-goal' }, 'Learn · Play · Improve')
           )
         ),
         h('nav', { class: 'nav', 'aria-label': 'Sections' },
-          ...NAV.map((item) =>
-            h('a', { class: 'nav-item', href: `#/${item.id}`, dataset: { nav: item.id } },
-              h('span', { class: 'nav-kicker' }, item.kicker),
-              h('span', {}, item.label)
+          ...NAV.map((group) =>
+            h('div', { class: 'nav-group' },
+              h('div', { class: 'nav-group-label' }, group.group),
+              ...group.items.map((item) =>
+                h('a', { class: 'nav-item', href: `#/${item.id}`, dataset: { nav: item.id } },
+                  h('span', { class: 'nav-icon', html: icon(item.icon, 17) }),
+                  h('span', {}, item.label)
+                )
+              )
             )
           )
         ),
@@ -119,8 +145,8 @@ function buildShell() {
       ),
       h('main', { class: 'main' },
         h('header', { class: 'topbar' },
-          h('span', { class: 'topbar-kicker', id: 'view-kicker' }, '01'),
-          h('h1', { class: 'topbar-title', id: 'view-title' }, 'Today')
+          h('h1', { class: 'topbar-title', id: 'view-title' }, 'Home'),
+          h('p', { class: 'topbar-sub', id: 'view-sub' }, '')
         ),
         h('div', { class: 'view', id: 'view' })
       )

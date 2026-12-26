@@ -16,7 +16,7 @@ function activityGrid(activity) {
     const n = a ? (a.puzzles || 0) + (a.games || 0) * 2 + (a.drills || 0) * 2 : 0;
     cells.push(h('div', {
       class: `act-cell${n > 0 ? ' on' : ''}${n >= 6 ? ' strong' : ''}`,
-      title: `${k}: ${a ? `${a.puzzles || 0} puzzles, ${a.solved || 0} solved, ${a.games || 0} games, ${a.drills || 0} drills` : 'nothing'}`
+      title: `${k}: ${a ? `${a.games || 0} games, ${a.drills || 0} drills, ${a.puzzles || 0} puzzles` : 'nothing'}`
     }));
   });
   return h('div', {},
@@ -30,27 +30,47 @@ function activityGrid(activity) {
   );
 }
 
+function guideRows(library) {
+  const rows = [];
+  for (const g of [...library.openings, ...library.counters]) {
+    const lines = g.lines || [];
+    const drilled = lines.filter((l) => l.progress && l.progress.completed).length;
+    const p = g.read ? 100 : pct(drilled, Math.max(1, lines.length));
+    rows.push(h('div', { class: 'guide-row' },
+      h('div', { class: 'spread tiny' },
+        h('span', {}, g.name),
+        h('span', { class: 'muted' }, g.read ? 'Guide read' : `${drilled}/${lines.length} lines drilled`)
+      ),
+      h('div', { class: 'progress-track', style: { height: '6px', marginTop: '5px' } },
+        h('span', { style: { width: `${p}%` } })
+      )
+    ));
+  }
+  return rows;
+}
+
 export default async function progressView(ctx) {
-  const [p] = await Promise.all([api.get('/api/progress'), api.get('/api/games')]);
+  const [p, library] = await Promise.all([api.get('/api/progress'), api.get('/api/library')]);
   const s = p.summary;
+  const lib = s.library || { guidesTotal: 0, guidesRead: 0, gamesTotal: 0, gamesStudied: 0 };
   const recent = (p.games || []).slice(0, 12);
 
   return h('div', { class: 'stack' },
     h('div', { class: 'card stack-s' },
-        h('div', { class: 'kicker' }, 'TOTALS'),
-        h('div', { class: 'stat-grid' },
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, String(s.streak)), h('div', { class: 'stat-label' }, 'Day streak')),
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.puzzles.solved}/${s.puzzles.total}`), h('div', { class: 'stat-label' }, 'Puzzles solved')),
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.puzzles.accuracy}%`), h('div', { class: 'stat-label' }, 'Puzzle accuracy')),
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, String(s.puzzles.due)), h('div', { class: 'stat-label' }, 'Due now')),
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.games.wins}/${s.games.total}`), h('div', { class: 'stat-label' }, 'Bot game wins')),
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.openings.completed}/${s.openings.total}`), h('div', { class: 'stat-label' }, 'Lines drilled')),
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.plan.checked}/${s.plan.total}`), h('div', { class: 'stat-label' }, 'Plan items ticked')),
-          h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.games.draws}/${s.games.losses}`), h('div', { class: 'stat-label' }, 'Draws / losses'))
-        ),
-        h('div', { class: 'row', style: { marginTop: '4px' } },
-          h('a', { class: 'btn small ghost', href: '/api/export', download: '' }, 'Download backup (JSON)')
-        )
+      h('div', { class: 'kicker' }, 'TOTALS'),
+      h('div', { class: 'stat-grid' },
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num accent' }, String(s.streak)), h('div', { class: 'stat-label' }, 'Day streak')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${lib.guidesRead}/${lib.guidesTotal}`), h('div', { class: 'stat-label' }, 'Guides read')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.openings.completed}/${s.openings.total}`), h('div', { class: 'stat-label' }, 'Lines drilled')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${lib.gamesStudied}/${lib.gamesTotal}`), h('div', { class: 'stat-label' }, 'Real games studied')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, String(s.games.total)), h('div', { class: 'stat-label' }, 'Bot games')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, String(s.games.wins)), h('div', { class: 'stat-label' }, 'Bot game wins')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.plan.checked}/${s.plan.total}`), h('div', { class: 'stat-label' }, 'Plan items ticked')),
+        h('div', { class: 'stat' }, h('div', { class: 'stat-num' }, `${s.games.draws}/${s.games.losses}`), h('div', { class: 'stat-label' }, 'Draws / losses'))
+      ),
+      h('div', { class: 'row', style: { marginTop: '4px' } },
+        h('a', { class: 'btn small ghost', href: '/api/export', download: '' }, 'Download backup (JSON)')
+      )
     ),
 
     h('div', { class: 'grid grid-2' },
@@ -59,20 +79,8 @@ export default async function progressView(ctx) {
         activityGrid(p.activity || {})
       ),
       h('div', { class: 'card stack-s' },
-        h('div', { class: 'kicker' }, 'TACTICS BY THEME'),
-        h('div', { class: 'stack-s' },
-          ...(p.themeStats || []).filter((t) => t.total > 0).map((t) =>
-            h('div', {},
-              h('div', { class: 'spread tiny mono' },
-                h('span', {}, t.name),
-                h('span', { class: 'muted' }, `${t.solved}/${t.total}`)
-              ),
-              h('div', { class: 'progress-track', style: { height: '8px', marginTop: '4px' } },
-                h('span', { style: { width: `${pct(t.solved, t.total)}%` } })
-              )
-            )
-          )
-        )
+        h('div', { class: 'kicker' }, 'STUDY BY GUIDE'),
+        h('div', { class: 'stack-s' }, ...guideRows(library))
       )
     ),
 
@@ -92,7 +100,7 @@ export default async function progressView(ctx) {
             )
           )
         )
-        : h('div', { class: 'empty' }, 'No bot games yet. Go to Play bot and start one against Rookie (600).')
+        : h('div', { class: 'empty' }, 'No bot games yet. Go to Play the bot and start one against Rookie (600).')
     )
   );
 }

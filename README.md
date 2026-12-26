@@ -1,10 +1,11 @@
 # CHESS — 500 to 1200
 
 A personal chess learning platform: single user, local-first, no accounts, no subscription.
-Built for one job — go from 500 Elo on chess.com to 1200 — with the London System as the opening
-and tactics as the daily habit.
+Built for one job — go from 500 Elo on chess.com to 1200 — by reading modern openings, learning
+how to counter them, and seeing the ideas in annotated real games.
 
-Old chess book / newspaper look: warm paper, dark ink, one red ink accent, serif type throughout. Zero npm dependencies, no build step.
+Modern dark look: near-black surfaces, one green accent that matches the board, Bricolage
+Grotesque headlines and Instrument Sans body. Zero npm dependencies, no build step.
 
 Runs on your own machine at `http://127.0.0.1:4750`.
 
@@ -33,14 +34,15 @@ still needs the server, since that is where your data lives).
 
 | Section | What it does |
 | --- | --- |
-| Today | Goal 500 → 1200, streak, today's counts, next three plan items |
-| Tactics | Interactive puzzle trainer, 12 puzzles across 7 themes (mates, back-rank, fork, pin, skewer, smothered mate, deflection). Missed puzzles return in 10 minutes, solved ones move to review |
-| Openings | Two courses with setup, core ideas, annotated lines (step-through viewer, keyboard arrows) and a drill mode that replays the line from memory. **London System** for White: 4 lines. **Caro-Kann Defence** for Black: 3 lines (Classical 3...dxe4 4...Bf5, Advance 3.e5, Exchange 3.exd5) — read and drill with Black, board flipped. Plus 4 other openings as one-card summaries (Italian, Queen's Gambit, Sicilian, Ruy Lopez) |
+| Today | Home page: three entry cards (openings, counters, real games), your study counts, next three plan items |
+| Openings | Modern opening guides with setup, core ideas, annotated lines (step-through viewer, keyboard arrows) and a drill mode that replays the line from memory. **London System** and **Italian Game** and **Queen's Gambit** for White; **Caro-Kann Defence** and **Sicilian Defence** for Black. Plus quick one-card summaries for the French, Scandinavian and Ruy Lopez. Mark a guide as read |
+| Counters | How to meet the openings you face: counter the London System, Caro-Kann, Italian, Sicilian and Queen's Gambit. Each guide has a plan, annotated lines and a drill, plus links to real games |
+| Real games | Five annotated games: Morphy's Opera Game (1858), Legal's Mate (1750), Réti–Tartakower (1910), Deep Blue–Kasparov (1997, game 6) and Miles–Minasian (2001). Step through the board, read the note on each key move, mark the game as studied |
 | Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Drag pieces onto a dot or click-to-move (chess.com style), promotion picker, take-back, hint, flip, resign. After each of your moves the coach says Best move / Excellent / Good / Inaccuracy / Mistake / Blunder and names the better move when there was one |
 | Review | Paste a chess.com game link (`…/analysis/game/live/<id>/analysis`) or a PGN / move list, pick the side you played, and the coach checks every move you made. Shows verdict counts, a "where it went wrong" list of inaccuracies, mistakes and blunders with the better move, a step-through board with the verdict per move, and a "show better move" highlight |
 | Clock | Chess clock for a real board: presets 1+0 to 30+0, custom minutes + increment, tap-to-switch, increment, flag detection, pause, keyboard (Space, P, R) |
 | Plan | The 500 → 1200 study plan in 4 phases with tickable checklist, weekly routine, rules, free resources |
-| Progress | Totals, 5-week activity grid, puzzle accuracy and per-theme bars, recent bot games, JSON backup |
+| Progress | Totals (streak, guides read, lines drilled, real games studied, bot games), 5-week activity grid, study-by-guide bars, recent bot games, JSON backup |
 
 ## How the bot works
 
@@ -70,7 +72,7 @@ with a clear error).
 
 Everything lives in `./data` (git-ignored):
 
-- `db.json` — settings, puzzle schedule, opening drill progress, plan ticks, games, rating history, daily activity
+- `db.json` — settings, reading progress, opening drill progress, plan ticks, games, rating history, daily activity
 - `auth.json` — the passphrase hash
 - `secret` — the session-cookie HMAC key
 
@@ -79,12 +81,14 @@ to reset a forgotten passphrase — progress survives.
 
 Seed content is plain JSON in `content/` and can be edited freely (restart the server after):
 
-- `openings.json` — London System course (UCI moves + a note per move) and other openings
-- `tactics.json` — themes and puzzles (FEN, UCI solution, goal, explanation)
+- `openings.json` — London System and Caro-Kann courses (UCI moves + a note per move) and quick other openings
+- `library.json` — modern opening guides, counter guides and annotated real games (all UCI moves + notes)
+- `tactics.json` — old puzzle data, kept for the progress API; no view shows puzzles now
 - `plan.json` — phases, checklist items, routine, rules, resources
 
-`test/content.test.js` plays every line and every solution through the engine: moves must be
-legal, mate puzzles must end in checkmate, material puzzles must win at least 2 pawns.
+`test/content.test.js` plays every opening line, every counter line and every real game through
+the engine: moves must be legal, lines must have a note on every move, and the classic games
+must end in checkmate.
 
 ## Tests
 
@@ -94,25 +98,28 @@ npm test
 
 Engine perft (start position, kiwipete, en passant/promotion), SAN/apply/undo, bot mate-in-1
 and legality, coach verdicts, TCN decoding and PGN/SAN parsing, content validation, and the
-pure progress rules (Elo, puzzle schedule, streak, queue, summary).
+pure progress rules (Elo, puzzle schedule, streak, queue, summary). Content tests cover the
+modern opening/counter library and the real games.
 
 ## Notes and limits
 
 - Single user by design: no roles, no sharing, no online play. Play people on chess.com or
   lichess, and keep this app for learning and practice.
-- There is no rating number on screen, by choice: the coach verdicts, activity grid, puzzle
-  accuracy and game results are the progress. The server still keeps an internal Elo estimate
-  in `/api/bootstrap` and `/api/progress` (rating history is recorded), but no view shows it.
+- There is no rating number on screen, by choice: the guide progress, activity grid and game
+  results are the progress. The server still keeps an internal Elo estimate in `/api/bootstrap`
+  and `/api/progress` (rating history is recorded), but no view shows it.
+- Puzzles are no longer in the UI (user request: learn openings and real games instead). The old
+  `/api/puzzles` routes and `content/tactics.json` still exist for the data and tests.
 - Passphrase rate limiting is in memory (8 failures / IP / 10 min). Put it behind the tunnel or
   a reverse proxy if you expose it.
-- Design (since 2026-12-26): old chess book / newspaper. Paper `#F4ECDD`, ink `#1A1611`,
-  red ink `#8F1D14`; Playfair Display headlines and EB Garamond body, self-hosted woff2
-  (both SIL OFL, latin subsets in `public/fonts/`). Hairline rules, double rules on the
-  masthead, the top bar and the front-page card, square corners. The board is the
-  chess.com-style exception and did not change: green/cream squares (`#EBECD0` / `#739552`),
-  yellow last-move and selection, SVG pieces from the **cburnett** set by Colin Burnett
-  (CC BY-SA 3.0, `public/pieces/cburnett/`, taken from lichess). No image files, no rounded
-  corners.
+- Design (since 2026-12-26, second pass): modern dark study app. Near-black `#0B0D11`, panel
+  `#141821`, ink `#F1EFE7`, green accent `#8FC152`; Bricolage Grotesque headlines and Instrument
+  Sans body, self-hosted woff2 (SIL OFL, latin subsets in `public/fonts/`). Grouped sidebar
+  navigation (Learn / Play / Track) with icons and no numbered steps, rounded cards, 64 px
+  left-hand board. The board is the chess.com-style exception and did not change: green/cream
+  squares (`#EBECD0` / `#739552`), yellow last-move and selection, SVG pieces from the
+  **cburnett** set by Colin Burnett (CC BY-SA 3.0, `public/pieces/cburnett/`, taken from
+  lichess).
 
 ## Deploy
 
