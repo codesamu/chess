@@ -51,8 +51,12 @@ export default async function sandboxView() {
   const resetBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: reset },
     h('span', { html: icon('refresh', 14) }), 'Reset');
   const undoBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: undo }, 'Undo');
-  const flipBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: flip },
-    h('span', { html: icon('flip', 14) }), 'Flip');
+  const flipBtn = h('button', {
+    class: 'btn small ghost flip-btn', type: 'button', onclick: flip,
+    title: 'Rotate the board: put Black at the bottom', 'aria-label': 'Flip board, Black at the bottom'
+  }, h('span', { html: icon('flip', 14) }), 'Flip');
+  // Keep the flip button with the board, so it is in view while looking at it.
+  bottomBar.el.querySelector('.player-head').append(flipBtn);
 
   function sideName(c) {
     return c === 'w' ? 'White' : 'Black';
@@ -228,7 +232,7 @@ export default async function sandboxView() {
             statusEl
           ),
           topHost,
-          h('div', { class: 'controls-row' }, undoBtn, resetBtn, flipBtn),
+          h('div', { class: 'controls-row' }, undoBtn, resetBtn),
           h('div', { class: 'field' }, h('label', {}, 'Engine'), engineSel),
           engineNote,
           h('p', { class: 'tiny muted' }, 'Move any piece, White or Black, to build the position you want. The engine looks at the position and shows the best three moves for the side to move. Tap a move to play it.')

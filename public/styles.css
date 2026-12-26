@@ -318,6 +318,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .board-col .board-wrap { max-width: none; }
 .player-bar { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
 .player-head { display: flex; align-items: baseline; gap: 8px; min-height: 20px; }
+.player-head .flip-btn { margin-left: auto; align-self: center; padding: 2px 9px; font-size: 12px; }
 .player-name { font-weight: 650; font-size: 14px; color: var(--ink); line-height: 20px; }
 .player-sub { font-size: 12px; color: var(--muted); }
 .player-mat { display: flex; align-items: center; gap: 7px; min-height: 22px; flex-wrap: wrap; }
