@@ -163,6 +163,7 @@ async function enterApp() {
 }
 
 async function boot() {
+  try { sessionStorage.removeItem('chess.retried'); } catch {}
   try {
     const me = await api.get('/api/me');
     if (!me.authed) {
@@ -182,8 +183,12 @@ onUnauth(() => {
 
 window.addEventListener('hashchange', route);
 
-boot();
-
-try {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-} catch {} // old Safari in private mode can throw here; the app must still start
+// Register the offline cache only after the app has rendered, so a broken or
+// stale service worker can never stop the first paint.
+boot().then(() => {
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+    }
+  } catch {} // old Safari in private mode can throw here
+});

@@ -73,14 +73,37 @@
         box.textContent = 'Chess could not start: ' + String(msg || 'unknown error') + ' (' + navigator.userAgent + ')';
         app.appendChild(box);
       }
-      window.addEventListener('error', function (e) { if (e && e.message) showError(e.message); });
+      // If the app failed to start because an old service worker or a bad cache
+      // served broken files (seen on iPhone Safari), remove them and load once more.
+      var retried = false;
+      try { retried = sessionStorage.getItem('chess.retried') === '1'; } catch (e) {}
+      function retryClean(msg) {
+        if (retried) { showError(msg); return; }
+        retried = true;
+        try { sessionStorage.setItem('chess.retried', '1'); } catch (e) {}
+        var p = Promise.resolve();
+        if (window.caches && caches.keys) {
+          p = p.then(function () { return caches.keys(); })
+            .then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); })
+            .catch(function () {});
+        }
+        p = p.then(function () {
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) return navigator.serviceWorker.getRegistrations();
+          return [];
+        }).then(function (rs) {
+          return Promise.all((rs || []).map(function (r) { return r.unregister(); }));
+        }).catch(function () {});
+        p.then(function () { location.reload(); }, function () { location.reload(); });
+      }
+      window.__bootFail = retryClean;
+      window.addEventListener('error', function (e) { if (e && e.message) retryClean(e.message); });
       window.addEventListener('unhandledrejection', function (e) {
         var r = e && e.reason;
-        showError(r && r.message ? r.message : r);
+        retryClean(r && r.message ? r.message : r);
       });
-      setTimeout(function () { showError('the app script did not run'); }, 5000);
+      setTimeout(function () { retryClean('the app script did not run'); }, 6000);
     })();
   </script>
-  <script type="module" src="/js/app.js" onerror="window.dispatchEvent(new ErrorEvent('error', {message: 'could not load app.js'}))"></script>
+  <script type="module" src="/js/app.js?v=17" onerror="window.__bootFail('could not load app.js')"></script>
 </body>
 </html>
