@@ -4,7 +4,7 @@ A personal chess learning platform: single user, local-first, no accounts, no su
 Built for one job — go from 500 Elo on chess.com to 1200 — with the London System as the opening
 and tactics as the daily habit.
 
-Black ground, white type and borders, one red accent. Zero npm dependencies, no build step.
+Old chess book / newspaper look: warm paper, dark ink, one red ink accent, serif type throughout. Zero npm dependencies, no build step.
 
 Runs on your own machine at `http://127.0.0.1:4750`.
 
@@ -105,11 +105,14 @@ pure progress rules (Elo, puzzle schedule, streak, queue, summary).
   in `/api/bootstrap` and `/api/progress` (rating history is recorded), but no view shows it.
 - Passphrase rate limiting is in memory (8 failures / IP / 10 min). Put it behind the tunnel or
   a reverse proxy if you expose it.
-- Design: black `#0A0B0D`, white `#F4F2ED`, red `#FA0511`; Akira Expanded headings and Switzer
-  labels, self-hosted woff2 (copied from the macropad config page). The board is the
-  chess.com-style exception: green/cream squares (`#EBECD0` / `#739552`), yellow last-move
-  and selection, SVG pieces from the **cburnett** set by Colin Burnett (CC BY-SA 3.0,
-  `public/pieces/cburnett/`, taken from lichess). No other images, no rounded corners.
+- Design (since 2026-12-26): old chess book / newspaper. Paper `#F4ECDD`, ink `#1A1611`,
+  red ink `#8F1D14`; Playfair Display headlines and EB Garamond body, self-hosted woff2
+  (both SIL OFL, latin subsets in `public/fonts/`). Hairline rules, double rules on the
+  masthead, the top bar and the front-page card, square corners. The board is the
+  chess.com-style exception and did not change: green/cream squares (`#EBECD0` / `#739552`),
+  yellow last-move and selection, SVG pieces from the **cburnett** set by Colin Burnett
+  (CC BY-SA 3.0, `public/pieces/cburnett/`, taken from lichess). No image files, no rounded
+  corners.
 
 ## Deploy
 

@@ -199,7 +199,7 @@ export default async function reviewView(ctx) {
       if (m.termination) bits.push(m.termination);
       kids.push(h('p', { class: 'tiny mono muted' }, bits.join(' \u00b7 ')));
     }
-    if (game.warning) kids.push(h('p', { class: 'tiny', style: { color: '#F7C045' } }, game.warning));
+    if (game.warning) kids.push(h('p', { class: 'tiny red' }, game.warning));
     kids.push(h('div', { class: 'verdict-counts' },
       ...VERDICT_ORDER.map((k) =>
         h('span', { class: 'verdict-count' },

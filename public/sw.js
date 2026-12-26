@@ -1,4 +1,4 @@
-const CACHE = 'chess-v5';
+const CACHE = 'chess-v6';
 
 const ASSETS = [
   '/',
@@ -11,8 +11,9 @@ const ASSETS = [
   '/icons/icon-180.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/fonts/akira-expanded.woff2',
-  '/fonts/switzer-latin.woff2',
+  '/fonts/ebgaramond-latin.woff2',
+  '/fonts/ebgaramond-italic-latin.woff2',
+  '/fonts/playfair-display-latin.woff2',
   '/pieces/cburnett/wK.svg',
   '/pieces/cburnett/wQ.svg',
   '/pieces/cburnett/wR.svg',
