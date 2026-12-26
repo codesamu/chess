@@ -1,0 +1,48 @@
+// Player bars above and below the board: the player's name, then the pieces
+// that player captured and the points they lead by, like chess.com.
+
+import { h } from './ui.js';
+import { materialInfo } from './chess/engine.js';
+
+const CODE = { 1: 'P', 2: 'N', 3: 'B', 4: 'R', 5: 'Q' };
+const NAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen' };
+
+export function playerBar() {
+  const nameEl = h('span', { class: 'player-name' });
+  const subEl = h('span', { class: 'player-sub' });
+  const piecesEl = h('span', { class: 'mat-pieces' });
+  const pointsEl = h('span', { class: 'mat-points' });
+  const el = h('div', { class: 'player-bar' },
+    h('div', { class: 'player-head' }, nameEl, subEl),
+    h('div', { class: 'player-mat' }, piecesEl, pointsEl)
+  );
+  return {
+    el,
+    set({ state, color, name = '', sub = '' }) {
+      nameEl.textContent = name;
+      subEl.textContent = sub;
+      subEl.hidden = !sub;
+      const info = materialInfo(state);
+      const them = color === 'w' ? 'b' : 'w';
+      const list = info.captured[color];
+      piecesEl.replaceChildren(...list.map((t) => h('img', {
+        class: 'mat-piece',
+        src: `/pieces/cburnett/${them}${CODE[t]}.svg`,
+        alt: '',
+        draggable: 'false',
+        'aria-hidden': 'true'
+      })));
+      if (list.length) {
+        const counts = {};
+        for (const t of list) counts[NAME[t]] = (counts[NAME[t]] || 0) + 1;
+        piecesEl.setAttribute('aria-label',
+          'Captured: ' + Object.entries(counts).map(([n, c]) => `${c} ${n}${c > 1 ? 's' : ''}`).join(', '));
+      } else {
+        piecesEl.removeAttribute('aria-label');
+      }
+      const pts = info.advantage[color];
+      pointsEl.textContent = pts ? `+${pts}` : '';
+      pointsEl.hidden = !pts;
+    }
+  };
+}

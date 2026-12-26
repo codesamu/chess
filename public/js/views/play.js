@@ -6,6 +6,7 @@ import {
 } from '../chess/engine.js';
 import { getBotMove, getReview } from '../chess/bot-client.js';
 import { evalText } from '../chess/coach.js';
+import { playerBar } from '../material.js';
 
 export default async function playView(ctx) {
   const levels = ctx.app.levels && ctx.app.levels.length ? ctx.app.levels : (await api.get('/api/bootstrap')).levels;
@@ -25,6 +26,9 @@ export default async function playView(ctx) {
 
   const boardWrap = h('div', { class: 'board-wrap' });
   const board = new Board(boardWrap, { onMove: onPlayerMove, orientation: playerColor });
+  const topBar = playerBar();
+  const bottomBar = playerBar();
+  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardWrap, bottomBar.el);
   const statusEl = h('div', { class: 'note-box' }, 'Choose a level and press New game.');
   const coachEl = h('div', { class: 'coach', hidden: true });
   const movesEl = h('div', { class: 'moves' });
@@ -52,6 +56,7 @@ export default async function playView(ctx) {
   function levelChanged() {
     levelId = Number(levelSel.value);
     setBlurb();
+    updatePlayers();
     api.post('/api/settings', { lastLevel: levelId }).catch(() => {});
   }
 
@@ -75,6 +80,19 @@ export default async function playView(ctx) {
     return 'Bot to move.';
   }
 
+  function updatePlayers() {
+    const bottom = board.orientation;
+    const top = bottom === 'w' ? 'b' : 'w';
+    const bot = (levels.find((l) => l.id === levelId) || {}).name || 'Bot';
+    const who = (c) => c === playerColor
+      ? { name: 'You', sub: c === 'w' ? 'White' : 'Black' }
+      : { name: `Bot (${bot})`, sub: c === 'w' ? 'White' : 'Black' };
+    const b = who(bottom);
+    const t = who(top);
+    bottomBar.set({ state, color: bottom, name: b.name, sub: b.sub });
+    topBar.set({ state, color: top, name: t.name, sub: t.sub });
+  }
+
   function render() {
     if (destroyed) return;
     board.setState(state, {
@@ -82,6 +100,7 @@ export default async function playView(ctx) {
       hint,
       interactive: !thinking && !over && state.turn === playerColor
     });
+    updatePlayers();
     statusEl.textContent = statusText();
     statusEl.classList.toggle('ok', Boolean(over));
 
@@ -233,6 +252,7 @@ export default async function playView(ctx) {
 
   function flip() {
     board.setOrientation(board.orientation === 'w' ? 'b' : 'w');
+    updatePlayers();
   }
 
   async function askHint() {
@@ -299,7 +319,7 @@ export default async function playView(ctx) {
 
   const el = h('div', { class: 'game-layout' },
     h('div', { class: 'stack' },
-      boardWrap,
+      boardCol,
       statusEl,
       coachEl,
       h('div', { class: 'controls-row' }, undoBtn, hintBtn, flipBtn, resignBtn)

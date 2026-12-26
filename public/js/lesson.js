@@ -4,6 +4,7 @@
 import { h, icon, toast, pct } from './ui.js';
 import { api } from './api.js';
 import { Board } from './board.js';
+import { playerBar } from './material.js';
 import { startingPosition, applyMove, findMoveByUci, toSan, uciOf } from './chess/engine.js';
 
 export function lineSans(line) {
@@ -67,6 +68,12 @@ export function readerView({
 
   const boardWrap = h('div', { class: 'board-wrap' });
   const board = new Board(boardWrap, { orientation });
+  const topBar = playerBar();
+  const bottomBar = playerBar();
+  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardWrap, bottomBar.el);
+  const bottomColor = orientation === 'b' ? 'b' : 'w';
+  const topColor = bottomColor === 'w' ? 'b' : 'w';
+  const colorName = (c) => (c === 'w' ? 'White' : 'Black');
   const noteEl = h('div', { class: 'note-box' });
   const movesHost = h('div');
   const trackEl = h('div', { class: 'progress-track', style: { height: '6px' } }, h('span'));
@@ -90,6 +97,8 @@ export function readerView({
   function render() {
     const { state, lastMove } = stateAt(moves, cursor);
     board.setState(state, { lastMove, interactive: false });
+    bottomBar.set({ state, color: bottomColor, name: colorName(bottomColor) });
+    topBar.set({ state, color: topColor, name: colorName(topColor) });
     noteEl.replaceChildren(
       cursor === 0
         ? noteText()
@@ -124,7 +133,7 @@ export function readerView({
     ),
     h('div', { class: 'game-layout' },
       h('div', { class: 'stack' },
-        boardWrap,
+        boardCol,
         h('div', { class: 'controls-row' }, startBtn, prevBtn, nextBtn, endBtn)
       ),
       h('div', { class: 'stack' },
@@ -170,6 +179,9 @@ export function drillView(ctx, { line, backHref, backLabel }) {
 
   const boardWrap = h('div', { class: 'board-wrap' });
   const board = new Board(boardWrap, { orientation: userColor, onMove: onUserMove });
+  const topBar = playerBar();
+  const bottomBar = playerBar();
+  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardWrap, bottomBar.el);
   const statusEl = h('div', { class: 'note-box' });
   const movesHost = h('div');
   const trackEl = h('div', { class: 'progress-track', style: { height: '6px' } }, h('span'));
@@ -195,6 +207,8 @@ export function drillView(ctx, { line, backHref, backLabel }) {
       hint: hintMove,
       interactive: !done && !timer && state.turn === userColor
     });
+    bottomBar.set({ state, color: userColor, name: 'You', sub: userColor === 'w' ? 'White' : 'Black' });
+    topBar.set({ state, color: userColor === 'w' ? 'b' : 'w', name: 'Opponent', sub: userColor === 'w' ? 'Black' : 'White' });
     const parts = [];
     if (step > 0) {
       parts.push(
@@ -324,7 +338,7 @@ export function drillView(ctx, { line, backHref, backLabel }) {
     ),
     h('h2', {}, 'Drill \u2014 ' + line.name),
     h('div', { class: 'game-layout' },
-      h('div', { class: 'stack' }, boardWrap, h('div', { class: 'controls-row' }, hintBtn, againBtn)),
+      h('div', { class: 'stack' }, boardCol, h('div', { class: 'controls-row' }, hintBtn, againBtn)),
       h('div', { class: 'stack' },
         h('div', { class: 'card stack-s' },
           h('div', { class: 'kicker' }, 'THE LINE'),

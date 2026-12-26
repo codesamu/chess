@@ -307,6 +307,19 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 /* Chess.com look: green/cream squares, SVG pieces, yellow last-move and selection,
    dark dots for legal moves and a ring around a capturable piece. */
 .board-wrap { width: 100%; max-width: 600px; }
+/* Player bars above and below the board: name, then captured pieces and the
+   points lead, chess.com style. */
+.board-col { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 8px; }
+.board-col .board-wrap { max-width: none; }
+.player-bar { display: flex; flex-direction: column; gap: 3px; padding: 0 2px; }
+.player-head { display: flex; align-items: baseline; gap: 8px; min-height: 20px; }
+.player-name { font-weight: 650; font-size: 14px; color: var(--ink); line-height: 20px; }
+.player-sub { font-size: 12px; color: var(--muted); }
+.player-mat { display: flex; align-items: center; gap: 7px; min-height: 22px; flex-wrap: wrap; }
+.mat-pieces { display: inline-flex; align-items: center; }
+.mat-piece { width: 21px; height: 21px; object-fit: contain; margin-right: -7px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+.mat-piece:last-child { margin-right: 0; }
+.mat-points { font-size: 12.5px; font-weight: 650; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .board {
   position: relative;
   display: grid;

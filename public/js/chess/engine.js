@@ -496,6 +496,37 @@ export function materialCount(state) {
   return out;
 }
 
+const START_COUNTS = { 1: 8, 2: 2, 3: 2, 4: 2, 5: 1 };
+const PIECE_VALUE = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9 };
+
+// Chess.com style material: for each side the opponent pieces it captured
+// (sorted by value) and the points its remaining pieces lead by.
+export function materialInfo(state) {
+  const onBoard = { w: [0, 0, 0, 0, 0, 0], b: [0, 0, 0, 0, 0, 0] };
+  for (const p of state.board) {
+    if (p) onBoard[pieceColor(p)][(p & 7) - 1]++;
+  }
+  const value = { w: 0, b: 0 };
+  for (const c of ['w', 'b']) {
+    for (let t = 1; t <= 5; t++) value[c] += onBoard[c][t - 1] * PIECE_VALUE[t];
+  }
+  const captured = { w: [], b: [] };
+  for (const c of ['w', 'b']) {
+    const them = other(c);
+    for (let t = 1; t <= 5; t++) {
+      const missing = Math.max(0, START_COUNTS[t] - onBoard[them][t - 1]);
+      for (let i = 0; i < missing; i++) captured[c].push(t);
+    }
+  }
+  const diff = value.w - value.b;
+  return {
+    captured,
+    value,
+    diff,
+    advantage: { w: Math.max(0, diff), b: Math.max(0, -diff) }
+  };
+}
+
 export function perft(state, depth) {
   if (depth === 0) return 1;
   let nodes = 0;

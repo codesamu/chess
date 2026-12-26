@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseFen, toFen, startingPosition, legalMoves, applyMove, undoMove, toSan, findMoveBySan,
-  findMoveByUci, uciOf, gameStatus, inCheck, perft, START_FEN, cloneState
+  findMoveByUci, uciOf, gameStatus, inCheck, perft, START_FEN, cloneState, materialInfo
 } from '../public/js/chess/engine.js';
 
 test('FEN round trip and start position', () => {
@@ -93,6 +93,23 @@ test('applying and undoing a sequence restores the exact FEN', () => {
   }
   for (const u of undos.reverse()) undoMove(s, u);
   assert.equal(toFen(s), before);
+});
+
+test('materialInfo: captured pieces and points advantage', () => {
+  const s = startingPosition();
+  let info = materialInfo(s);
+  assert.deepEqual(info.captured, { w: [], b: [] });
+  assert.deepEqual(info.advantage, { w: 0, b: 0 });
+  // 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qxa2 4.Rxa2: White captured a pawn and the queen
+  // (10 points), Black captured two pawns (2 points); White leads by 8.
+  for (const san of ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qxa2', 'Rxa2']) {
+    applyMove(s, findMoveBySan(s, san));
+  }
+  info = materialInfo(s);
+  assert.deepEqual(info.captured.w, [1, 5], 'White captured a black pawn and the queen');
+  assert.deepEqual(info.captured.b, [1, 1], 'Black captured two white pawns');
+  assert.equal(info.diff, 8);
+  assert.deepEqual(info.advantage, { w: 8, b: 0 });
 });
 
 test('uchifu / uci helpers', () => {

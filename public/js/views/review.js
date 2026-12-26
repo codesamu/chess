@@ -6,6 +6,7 @@ import { parseMoves } from '../chess/pgn.js';
 import { parseChessComUrl } from '../chess/tcn.js';
 import { getReview } from '../chess/bot-client.js';
 import { evalText } from '../chess/coach.js';
+import { playerBar } from '../material.js';
 
 const VERDICT_ORDER = ['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'];
 const VERDICT_LABEL = {
@@ -63,6 +64,9 @@ export default async function reviewView(ctx) {
   const errorEl = h('div', { class: 'note-box', hidden: true });
   const boardWrap = h('div', { class: 'board-wrap' });
   const board = new Board(boardWrap, { orientation: 'w' });
+  const topBar = playerBar();
+  const bottomBar = playerBar();
+  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardWrap, bottomBar.el);
   const resultHost = h('div', { class: 'stack' });
 
   function setError(msg) {
@@ -91,7 +95,7 @@ export default async function reviewView(ctx) {
     resultHost.replaceChildren(
       h('div', { class: 'game-layout' },
         h('div', { class: 'stack' },
-          boardWrap,
+          boardCol,
           h('div', { class: 'controls-row' }, startBtn, prevBtn, nextBtn, endBtn, bestBtn)
         ),
         h('div', { class: 'stack' },
@@ -145,6 +149,24 @@ export default async function reviewView(ctx) {
       }
     }
     board.setState(st, { lastMove: last, hint, badge, interactive: false });
+    updatePlayers(st);
+  }
+
+  function updatePlayers(st) {
+    const bottom = board.orientation;
+    const top = bottom === 'w' ? 'b' : 'w';
+    const meta = game.meta || {};
+    const who = (c) => {
+      const word = c === 'w' ? 'White' : 'Black';
+      const pname = c === 'w' ? meta.white : meta.black;
+      const me = c === game.myColor;
+      if (pname) return { name: pname, sub: me ? `${word} \u00b7 You` : word };
+      return { name: me ? 'You' : word, sub: me ? word : '' };
+    };
+    const b = who(bottom);
+    const t = who(top);
+    bottomBar.set({ state: st, color: bottom, name: b.name, sub: b.sub });
+    topBar.set({ state: st, color: top, name: t.name, sub: t.sub });
   }
 
   function renderNote() {
