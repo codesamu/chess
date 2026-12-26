@@ -23,7 +23,7 @@
   <div id="toast-host" class="toast-host" aria-live="polite"></div>
   <noscript>This app needs JavaScript.</noscript>
   <script>
-    // Small polyfill and a visible error screen so older browsers do not show a blank page.
+    // Small polyfills and a visible error screen so older browsers never show a blank page.
     (function () {
       if (!Element.prototype.replaceChildren) {
         Element.prototype.replaceChildren = function () {
@@ -34,12 +34,43 @@
           DocumentFragment.prototype.replaceChildren = Element.prototype.replaceChildren;
         }
       }
+      if (!Array.prototype.flat) {
+        Array.prototype.flat = function (depth) {
+          var d = depth === undefined ? 1 : Number(depth);
+          var out = [];
+          for (var i = 0; i < this.length; i++) {
+            if (Array.isArray(this[i]) && d > 0) out = out.concat(this[i].flat(d - 1));
+            else out.push(this[i]);
+          }
+          return out;
+        };
+      }
+      if (!Array.prototype.flatMap) {
+        Array.prototype.flatMap = function (fn, thisArg) {
+          return this.map(fn, thisArg).flat(1);
+        };
+      }
+      if (!String.prototype.padStart) {
+        String.prototype.padStart = function (len, pad) {
+          var s = String(this);
+          pad = String(pad === undefined ? ' ' : pad);
+          while (s.length < len && pad.length) s = pad.slice(0, len - s.length) + s;
+          return s;
+        };
+      }
+      if (!Object.fromEntries) {
+        Object.fromEntries = function (entries) {
+          var o = {};
+          for (var i = 0; i < entries.length; i++) o[entries[i][0]] = entries[i][1];
+          return o;
+        };
+      }
       function showError(msg) {
         var app = document.getElementById('app');
         if (!app || app.children.length) return;
         var box = document.createElement('div');
         box.className = 'boot-error';
-        box.textContent = 'Chess could not start: ' + String(msg || 'unknown error');
+        box.textContent = 'Chess could not start: ' + String(msg || 'unknown error') + ' (' + navigator.userAgent + ')';
         app.appendChild(box);
       }
       window.addEventListener('error', function (e) { if (e && e.message) showError(e.message); });
@@ -47,8 +78,9 @@
         var r = e && e.reason;
         showError(r && r.message ? r.message : r);
       });
+      setTimeout(function () { showError('the app script did not run'); }, 5000);
     })();
   </script>
-  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/app.js" onerror="window.dispatchEvent(new ErrorEvent('error', {message: 'could not load app.js'}))"></script>
 </body>
 </html>

@@ -256,7 +256,7 @@ export function chooseMove(state, { level = 4, timeMs, rng = Math.random } = {})
     return moves[Math.floor(rng() * moves.length)];
   }
 
-  const ctx = { deadline: Date.now() + (timeMs ?? lvl.timeMs), nodes: 0, aborted: false };
+  const ctx = { deadline: Date.now() + (timeMs === undefined || timeMs === null ? lvl.timeMs : timeMs), nodes: 0, aborted: false };
   let best = moves[0];
   for (let d = 1; d <= lvl.depth; d++) {
     ctx.aborted = false;

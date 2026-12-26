@@ -331,7 +331,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .board-stage .board-wrap { flex: 1 1 auto; min-width: 0; }
 .eval-bar { position: relative; flex: none; width: 20px; }
 .eval-track {
-  position: absolute; inset: 0; border-radius: 6px; overflow: hidden;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 6px; overflow: hidden;
   background: #2B313C; border: 1px solid var(--line);
 }
 .eval-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #EBECD0; transition: height 0.25s ease; }
@@ -378,11 +378,11 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
 }
 .sq.last::before {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background: rgba(255, 255, 51, 0.5); pointer-events: none;
 }
 .sq.selected::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background: rgba(255, 200, 10, 0.55); pointer-events: none;
 }
 .sq.target::after {
@@ -390,7 +390,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
   border-radius: 50%; background: rgba(20, 20, 20, 0.2); pointer-events: none;
 }
 .sq.capture::after {
-  content: ""; position: absolute; inset: 1%;
+  content: ""; position: absolute; top: 1%; right: 1%; bottom: 1%; left: 1%;
   border-radius: 50%; border: 4px solid rgba(20, 20, 20, 0.18);
   border-width: 1.05cqw;
   pointer-events: none;
@@ -435,7 +435,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
   75% { transform: translateX(4px); }
 }
 .board-promo {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   background: rgba(0, 0, 0, 0.55); z-index: 5;
 }
 .promo-row {
@@ -529,16 +529,16 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .guide-row + .guide-row { margin-top: 8px; }
 
 /* ── clock ─────────────────────────────────────────────────── */
-/* PC / landscape: two clocks side by side in a wide grid. Mobile portrait:
-   the stage covers the whole screen (see the media query below). */
+/* PC: two clocks stacked above each other, filling most of the screen.
+   Mobile portrait: the stage covers the whole screen (see the media query below). */
 .clock-stage {
-  display: grid; gap: 14px; width: 100%; max-width: 1080px; margin: 0 auto;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "setup setup" "white black" "mid mid";
-  align-items: stretch;
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; max-width: 760px; margin: 0 auto;
+  min-height: calc(100vh - 190px);
+  min-height: calc(100dvh - 190px);
 }
 .clock-top { display: none; }
-.clock-setup { grid-area: setup; display: flex; flex-direction: column; gap: 8px; }
+.clock-setup { display: flex; flex-direction: column; gap: 8px; }
 .clock-presets { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .clock-presets::-webkit-scrollbar { display: none; }
 .clock-presets .chip { flex: none; min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; }
@@ -548,7 +548,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .clock-custom .btn { min-height: 36px; }
 .clock-face {
   display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-  width: 100%; min-height: clamp(190px, 34vh, 300px);
+  width: 100%; flex: 1 1 0; min-height: clamp(150px, 24vh, 260px);
   border: 1px solid var(--line); border-radius: 20px;
   background: var(--panel); color: var(--ink);
   padding: 14px 22px; cursor: pointer; text-align: center;
@@ -556,8 +556,6 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
   -webkit-tap-highlight-color: transparent;
   transition: background 0.13s ease, border-color 0.13s ease, transform 0.06s ease;
 }
-.clock-face.black { grid-area: black; }
-.clock-face.white { grid-area: white; }
 .clock-face:active { transform: scale(0.985); }
 .clock-face:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .clock-face .clock-name {
@@ -573,7 +571,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .clock-tag.on { opacity: 1; }
 .clock-time {
   font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(64px, 8.5vw, 150px);
+  font-size: clamp(64px, 8vw, 150px);
   line-height: 0.95; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -586,14 +584,11 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .clock-face.flagged .clock-foot, .clock-face.flagged .clock-name { color: #1A0A08; }
 .clock-face.flagged .clock-tag { background: rgba(26, 10, 8, 0.2); border-color: rgba(26, 10, 8, 0.4); color: #1A0A08; }
 @keyframes blink { 50% { opacity: 0.35; } }
-.clock-mid {
-  grid-area: mid; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 2px; flex-wrap: wrap;
-}
-.clock-mid .clock-status { color: var(--muted); font-size: 14px; text-align: left; min-height: 18px; }
+.clock-mid { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 2px; }
+.clock-mid .clock-status { color: var(--muted); font-size: 13.5px; text-align: center; min-height: 18px; }
 .clock-controls { display: flex; gap: 8px; }
-.clock-controls .btn { min-height: 46px; justify-content: center; padding: 0 16px; font-size: 14.5px; }
-.clock-controls .clock-start { min-width: 150px; font-weight: 650; }
+.clock-controls .btn { flex: 1 1 0; min-height: 46px; justify-content: center; padding: 0 12px; font-size: 14.5px; }
+.clock-controls .clock-start { flex: 1.8 1 0; font-weight: 650; }
 @media (max-width: 860px) {
   .clock-stage {
     position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60;
@@ -652,7 +647,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .range { font-family: var(--font-display); font-weight: 650; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: rgba(143, 193, 82, 0.14); color: var(--accent-strong); white-space: nowrap; }
 
 /* ── auth ──────────────────────────────────────────────────── */
-.auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .auth-card { width: min(100%, 440px); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 30px 32px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45); }
 .auth-card .brand { margin-bottom: 18px; }
 .auth-card h1 { margin-bottom: 6px; font-size: 28px; }

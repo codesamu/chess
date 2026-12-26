@@ -180,8 +180,8 @@ onUnauth(() => {
 
 window.addEventListener('hashchange', route);
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
-}
-
 boot();
+
+try {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+} catch {} // old Safari in private mode can throw here; the app must still start
