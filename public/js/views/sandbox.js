@@ -1,0 +1,224 @@
+// Sandbox: a free board. Any piece of either colour can be moved, so the user
+// can build any position, and the engine shows the best three moves for the
+// side to move (same fixed-depth search the coach uses in review).
+
+import { h, icon } from '../ui.js';
+import { Board } from '../board.js';
+import {
+  startingPosition, cloneState, applyMove, findMoveByUci, toSan, toFen, gameStatus, pieceColor
+} from '../chess/engine.js';
+import { getTopMoves } from '../chess/bot-client.js';
+import { evalText } from '../chess/coach.js';
+import { playerBar, evalBar } from '../material.js';
+
+const DEPTH = 3;
+const TOP_N = 3;
+const RANK_LABEL = ['Best', '2nd', '3rd'];
+const RANK_CLASS = ['best', 'excellent', 'good'];
+
+export default async function sandboxView() {
+  let state = startingPosition();
+  let past = []; // snapshots for Undo: { state, lastMove }
+  let history = []; // [{ san, color }]
+  let lastMove = null;
+  let top = null; // null = engine thinking, [] = no legal moves
+  let analysisGen = 0;
+  let destroyed = false;
+
+  const boardWrap = h('div', { class: 'board-wrap' });
+  const board = new Board(boardWrap, { onMove, orientation: 'w' });
+  const topBar = playerBar();
+  const bottomBar = playerBar();
+  const evalUi = evalBar();
+  const boardStage = h('div', { class: 'board-stage' }, evalUi.el, boardWrap);
+  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardStage, bottomBar.el);
+
+  const statusEl = h('div', { class: 'note-box' });
+  const topHost = h('div', { class: 'stack-s' });
+  const movesEl = h('div', { class: 'moves' });
+
+  const resetBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: reset },
+    h('span', { html: icon('refresh', 14) }), 'Reset');
+  const undoBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: undo }, 'Undo');
+  const flipBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: flip },
+    h('span', { html: icon('flip', 14) }), 'Flip');
+
+  function sideName(c) {
+    return c === 'w' ? 'White' : 'Black';
+  }
+
+  function statusText() {
+    const st = gameStatus(state);
+    if (st.over) {
+      if (st.result === 'draw') return `Draw \u2014 ${st.reason}.`;
+      return `Checkmate \u2014 ${sideName(st.result)} wins.`;
+    }
+    return `${sideName(state.turn)} to move.${st.check ? ' Check.' : ''}`;
+  }
+
+  function updatePlayers() {
+    const bottom = board.orientation;
+    const topSide = bottom === 'w' ? 'b' : 'w';
+    bottomBar.set({ state, color: bottom, name: sideName(bottom), sub: state.turn === bottom ? 'To move' : '' });
+    topBar.set({ state, color: topSide, name: sideName(topSide), sub: state.turn === topSide ? 'To move' : '' });
+  }
+
+  function renderMoves() {
+    if (!history.length) {
+      movesEl.replaceChildren(h('span', { class: 'empty-moves' }, 'No moves yet.'));
+      return;
+    }
+    movesEl.replaceChildren(
+      ...history.map((m, i) =>
+        h('span', { class: `mv${i === history.length - 1 ? ' cur' : ''}` },
+          i % 2 === 0 ? `${i / 2 + 1}. ${m.san}` : m.san
+        )
+      )
+    );
+  }
+
+  function renderAnalysis() {
+    if (top === null) {
+      topHost.replaceChildren(h('p', { class: 'tiny muted' }, 'Engine is thinking...'));
+      return;
+    }
+    if (!top.length) {
+      const st = gameStatus(state);
+      const msg = st.over
+        ? (st.result === 'draw' ? `No moves: draw (${st.reason}).` : `No moves: checkmate, ${sideName(st.result)} wins.`)
+        : 'No legal moves.';
+      topHost.replaceChildren(h('p', { class: 'tiny muted' }, msg));
+      evalUi.set(0);
+      return;
+    }
+    const cpWhite = state.turn === 'w' ? top[0].score : -top[0].score;
+    evalUi.set(cpWhite);
+    topHost.replaceChildren(
+      ...top.map((m, i) =>
+        h('button', {
+          type: 'button',
+          class: 'moment',
+          title: `Play ${m.san}`,
+          onclick: () => playTop(m)
+        },
+          h('span', { class: `coach-badge ${RANK_CLASS[i] || 'good'}` }, RANK_LABEL[i] || `${i + 1}th`),
+          h('span', { class: 'm-move' }, m.san),
+          h('span', { class: 'm-tip' }, `eval ${evalText(m.score)}`)
+        )
+      )
+    );
+  }
+
+  function render() {
+    if (destroyed) return;
+    board.setState(state, { lastMove, interactive: true, freeMove: true });
+    updatePlayers();
+    statusEl.textContent = statusText();
+    statusEl.classList.toggle('ok', gameStatus(state).over);
+    renderMoves();
+    renderAnalysis();
+    undoBtn.disabled = !past.length;
+  }
+
+  async function analyse() {
+    const gen = ++analysisGen;
+    top = null;
+    renderAnalysis();
+    let res = null;
+    try {
+      res = await getTopMoves(toFen(state), DEPTH, TOP_N);
+    } catch {
+      res = null;
+    }
+    if (destroyed || gen !== analysisGen) return;
+    top = Array.isArray(res) ? res : [];
+    renderAnalysis();
+  }
+
+  // Apply a move made by the user. Moving a piece of the side not to move
+  // switches the turn to that side first, then the normal rules apply.
+  function commit(move) {
+    const before = cloneState(state);
+    const next = cloneState(before);
+    const color = pieceColor(move.piece);
+    if (next.turn !== color) {
+      next.turn = color;
+      next.ep = -1;
+    }
+    const san = toSan(next, move);
+    applyMove(next, move);
+    past.push({ state: before, lastMove });
+    state = next;
+    lastMove = move;
+    history.push({ san, color });
+    render();
+    analyse();
+  }
+
+  function onMove(move) {
+    if (destroyed) return;
+    commit(move);
+  }
+
+  function playTop(m) {
+    const move = findMoveByUci(state, m.uci);
+    if (move) commit(move);
+  }
+
+  function undo() {
+    const prev = past.pop();
+    if (!prev) return;
+    state = prev.state;
+    lastMove = prev.lastMove;
+    history.pop();
+    render();
+    analyse();
+  }
+
+  function reset() {
+    state = startingPosition();
+    past = [];
+    history = [];
+    lastMove = null;
+    render();
+    analyse();
+  }
+
+  function flip() {
+    board.setOrientation(board.orientation === 'w' ? 'b' : 'w');
+    updatePlayers();
+  }
+
+  const el = h('div', { class: 'stack' },
+    h('div', { class: 'game-layout' },
+      h('div', { class: 'stack' },
+        boardCol,
+        h('div', { class: 'controls-row' }, undoBtn, resetBtn, flipBtn)
+      ),
+      h('div', { class: 'stack' },
+        h('div', { class: 'card stack-s' },
+          h('div', { class: 'kicker' }, 'SANDBOX'),
+          h('p', { class: 'tiny muted' }, 'Move any piece, White or Black, to build the position you want. The engine looks at the position and shows the best three moves for the side to move. Tap a move to play it.'),
+          statusEl,
+          topHost
+        ),
+        h('div', { class: 'card stack-s' },
+          h('div', { class: 'kicker' }, 'MOVES'),
+          movesEl
+        )
+      )
+    )
+  );
+
+  render();
+  analyse();
+
+  return {
+    el,
+    cleanup() {
+      destroyed = true;
+      analysisGen++;
+      board.drag = null;
+    }
+  };
+}

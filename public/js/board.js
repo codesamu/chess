@@ -6,7 +6,7 @@
 // the piece onto a target square, like chess.com. Pointer events cover mouse,
 // pen and touch; the dragged piece is a floating copy that follows the pointer.
 
-import { legalMoves, pieceColor, pieceType, squareName, findKing, inCheck } from './chess/engine.js';
+import { legalMoves, pieceColor, pieceType, squareName, findKing, inCheck, cloneState } from './chess/engine.js';
 
 // SVG piece images (cburnett set, CC BY-SA 3.0) instead of Unicode glyphs: glyphs
 // come from whatever symbol font the device has, and on some devices they are tiny,
@@ -28,6 +28,7 @@ export class Board {
     this.hint = null;
     this.badge = null; // { sq, type, text, label } — verdict mark on a square (review)
     this.interactive = true;
+    this.freeMove = false; // sandbox: any piece of either colour can be moved
     this.promo = null;
     this.drag = null;
     this.dragOrigin = null;
@@ -66,6 +67,7 @@ export class Board {
     if (extra.hint !== undefined) this.hint = extra.hint;
     if (extra.badge !== undefined) this.badge = extra.badge;
     if (extra.interactive !== undefined) this.interactive = extra.interactive;
+    if (extra.freeMove !== undefined) this.freeMove = extra.freeMove;
     this.render();
   }
 
@@ -85,6 +87,21 @@ export class Board {
     this.clickSquare(Number(sqEl.dataset.sq));
   }
 
+  // Legal moves from sq for the piece on it. In freeMove mode a piece of the
+  // side not to move is evaluated as if it were that side's turn.
+  legalFrom(sq) {
+    const st = this.state;
+    const piece = st.board[sq];
+    if (!piece) return [];
+    const c = pieceColor(piece);
+    if (c === st.turn) return legalMoves(st).filter((m) => m.from === sq);
+    if (!this.freeMove) return [];
+    const alt = cloneState(st);
+    alt.turn = c;
+    alt.ep = -1;
+    return legalMoves(alt).filter((m) => m.from === sq);
+  }
+
   clickSquare(sq) {
     const { board, turn } = this.state;
     if (this.selected !== null && this.targets.length) {
@@ -95,13 +112,13 @@ export class Board {
       }
     }
     const piece = board[sq];
-    if (piece && pieceColor(piece) === turn) {
+    if (piece && (this.freeMove || pieceColor(piece) === turn)) {
       if (this.selected === sq) {
         this.clearSelection();
         return;
       }
       this.selected = sq;
-      this.targets = legalMoves(this.state).filter((m) => m.from === sq);
+      this.targets = this.legalFrom(sq);
       this.render();
       return;
     }
@@ -131,7 +148,7 @@ export class Board {
     if (!sqEl || sqEl.dataset.sq === undefined) return;
     const sq = Number(sqEl.dataset.sq);
     const piece = this.state.board[sq];
-    if (!piece || pieceColor(piece) !== this.state.turn) return;
+    if (!piece || (!this.freeMove && pieceColor(piece) !== this.state.turn)) return;
     const rect = sqEl.getBoundingClientRect();
     this.drag = {
       from: sq,
@@ -155,7 +172,7 @@ export class Board {
       d.active = true;
       this.dragOrigin = d.from;
       this.selected = d.from;
-      this.targets = legalMoves(this.state).filter((m) => m.from === d.from);
+      this.targets = this.legalFrom(d.from);
       this.render();
       const img = document.createElement('img');
       img.className = 'drag-piece';
@@ -202,7 +219,7 @@ export class Board {
     const other = to >= 0 ? this.state.board[to] : 0;
     if (other && pieceColor(other) === this.state.turn) {
       this.selected = to;
-      this.targets = legalMoves(this.state).filter((m) => m.from === to);
+      this.targets = this.legalFrom(to);
     }
     this.render();
   }

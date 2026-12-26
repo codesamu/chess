@@ -1,4 +1,4 @@
-const CACHE = 'chess-v20';
+const CACHE = 'chess-v21';
 
 const ASSETS = [
   '/',
@@ -46,6 +46,7 @@ const ASSETS = [
   '/js/views/games.js',
   '/js/views/play.js',
   '/js/views/review.js',
+  '/js/views/sandbox.js',
   '/js/views/clock.js',
   '/js/views/plan.js',
   '/js/views/progress.js'

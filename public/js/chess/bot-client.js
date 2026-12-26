@@ -57,6 +57,21 @@ export async function getBotMove(fen, level) {
   return chooseMove(parseFen(fen), { level });
 }
 
+// Top moves for the side to move in fen, best first (sandbox). Let the worker
+// fail over to a synchronous search on the main thread.
+export async function getTopMoves(fen, depth = 3, limit = 3) {
+  const data = await askWorker({ task: 'sandbox', fen, depth, limit });
+  if (data && Array.isArray(data.top)) return data.top;
+  const [{ analyseMoves }, { parseFen, toSan, uciOf }] = await Promise.all([
+    import('./bot.js'),
+    import('./engine.js')
+  ]);
+  const state = parseFen(fen);
+  return analyseMoves(state, depth).slice(0, limit).map((s) => ({
+    uci: uciOf(s.move), san: toSan(state, s.move), score: s.score
+  }));
+}
+
 // fen: position BEFORE the move; uci: the move that was played.
 export async function getReview(fen, uci, depth = 3) {
   const data = await askWorker({ task: 'review', fen, uci, depth });
