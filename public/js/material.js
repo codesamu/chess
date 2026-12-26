@@ -53,6 +53,7 @@ export function playerBar() {
   const subEl = h('span', { class: 'player-sub' });
   const piecesEl = h('span', { class: 'mat-pieces' });
   const pointsEl = h('span', { class: 'mat-points' });
+  let piecesKey = '';
   const el = h('div', { class: 'player-bar' },
     h('div', { class: 'player-head' }, nameEl, subEl),
     h('div', { class: 'player-mat' }, piecesEl, pointsEl)
@@ -66,13 +67,19 @@ export function playerBar() {
       const info = materialInfo(state);
       const them = color === 'w' ? 'b' : 'w';
       const list = info.captured[color];
-      piecesEl.replaceChildren(...list.map((t) => h('img', {
-        class: 'mat-piece',
-        src: `/pieces/cburnett/${them}${CODE[t]}.svg`,
-        alt: '',
-        draggable: 'false',
-        'aria-hidden': 'true'
-      })));
+      // Only rebuild the captured-piece icons when the list changed; replacing
+      // them on every render re-created the images and flickered.
+      const key = `${them}:${list.join(',')}`;
+      if (key !== piecesKey) {
+        piecesKey = key;
+        piecesEl.replaceChildren(...list.map((t) => h('img', {
+          class: 'mat-piece',
+          src: `/pieces/cburnett/${them}${CODE[t]}.svg`,
+          alt: '',
+          draggable: 'false',
+          'aria-hidden': 'true'
+        })));
+      }
       if (list.length) {
         const counts = {};
         for (const t of list) counts[NAME[t]] = (counts[NAME[t]] || 0) + 1;

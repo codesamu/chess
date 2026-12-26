@@ -5,6 +5,7 @@ import { h, icon, toast, pct } from './ui.js';
 import { api } from './api.js';
 import { Board } from './board.js';
 import { playerBar } from './material.js';
+import { playSfx, soundFor } from './sound.js';
 import { startingPosition, applyMove, findMoveByUci, toSan, uciOf } from './chess/engine.js';
 
 export function lineSans(line) {
@@ -266,6 +267,7 @@ export function drillView(ctx, { line, backHref, backLabel }) {
         finish();
         return;
       }
+      playSfx(soundFor(state, m));
       applyMove(state, m);
       lastMove = m;
       step++;

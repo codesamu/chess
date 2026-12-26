@@ -1,5 +1,6 @@
 import { api, onUnauth } from './api.js';
-import { h, icon, errorBox } from './ui.js';
+import { h, icon, errorBox, toast } from './ui.js';
+import { setSoundEnabled } from './sound.js';
 import authView from './views/auth.js';
 import todayView from './views/today.js';
 import openingsView from './views/openings.js';
@@ -70,6 +71,27 @@ async function reload() {
   app.bootstrap = b;
   app.settings = b.settings;
   app.levels = b.levels || [];
+  setSoundEnabled(app.settings.sound !== false);
+  updateSoundBtn();
+}
+
+let soundBtnEl = null;
+function updateSoundBtn() {
+  if (soundBtnEl) soundBtnEl.textContent = app.settings && app.settings.sound === false ? 'Sound off' : 'Sound on';
+}
+
+async function toggleSound() {
+  const next = !(app.settings && app.settings.sound !== false);
+  setSoundEnabled(next);
+  updateSoundBtn();
+  try {
+    const res = await api.post('/api/settings', { sound: next });
+    if (res && res.settings) app.settings = res.settings;
+  } catch {
+    toast('Could not save the sound setting.');
+  }
+  setSoundEnabled(app.settings.sound !== false);
+  updateSoundBtn();
 }
 
 function setActive(id) {
@@ -144,7 +166,10 @@ function buildShell() {
           )
         ),
         h('div', { class: 'side-foot' },
-          h('button', { class: 'btn small ghost', type: 'button', onclick: logout }, h('span', { html: icon('logout', 14) }), 'Log out')
+          h('div', { class: 'row' },
+            soundBtnEl = h('button', { class: 'btn small ghost', type: 'button', onclick: toggleSound }, 'Sound on'),
+            h('button', { class: 'btn small ghost', type: 'button', onclick: logout }, h('span', { html: icon('logout', 14) }), 'Log out')
+          )
         )
       ),
       h('main', { class: 'main' },

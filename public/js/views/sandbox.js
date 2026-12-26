@@ -10,6 +10,7 @@ import {
 import { getTopMoves } from '../chess/bot-client.js';
 import { evalText } from '../chess/coach.js';
 import { playerBar, evalBar } from '../material.js';
+import { playSfx, soundFor } from '../sound.js';
 
 const DEPTH = 3;
 const TOP_N = 3;
@@ -162,7 +163,9 @@ export default async function sandboxView() {
 
   function playTop(m) {
     const move = findMoveByUci(state, m.uci);
-    if (move) commit(move);
+    if (!move) return;
+    playSfx(soundFor(state, move));
+    commit(move);
   }
 
   function undo() {

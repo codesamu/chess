@@ -7,6 +7,11 @@ import {
 import { getBotMove, getReview } from '../chess/bot-client.js';
 import { evalText } from '../chess/coach.js';
 import { playerBar, evalBar } from '../material.js';
+import { playSfx, soundFor } from '../sound.js';
+
+// Chess.com lets the bot "think" for a moment before it answers. A short
+// minimum keeps the reply from landing in the same frame as the player's move.
+const BOT_MIN_MS = 600;
 
 export default async function playView(ctx) {
   const levels = ctx.app.levels && ctx.app.levels.length ? ctx.app.levels : (await api.get('/api/bootstrap')).levels;
@@ -130,12 +135,16 @@ export default async function playView(ctx) {
     render();
     const gen = generation;
     const fen = toFen(state);
+    const started = Date.now();
     let mv = null;
     try {
       mv = await getBotMove(fen, levelId);
     } catch {
       mv = null;
     }
+    // Leave a little time before the reply, so the bot never answers instantly.
+    const rest = BOT_MIN_MS - (Date.now() - started);
+    if (rest > 0) await new Promise((r) => setTimeout(r, rest));
     if (destroyed || gen !== generation) return;
     thinking = false;
     if (!mv) {
@@ -148,7 +157,9 @@ export default async function playView(ctx) {
       render();
       return;
     }
+    const kind = soundFor(state, move);
     pushMove(move);
+    playSfx(kind);
     if (!afterMove()) render();
   }
 
@@ -180,6 +191,7 @@ export default async function playView(ctx) {
     if (reported || !over) return;
     reported = true;
     const result = over.result === 'draw' ? 'draw' : over.result === playerColor ? 'win' : 'loss';
+    setTimeout(() => playSfx(result === 'win' ? 'win' : result === 'loss' ? 'lose' : 'draw'), 160);
     try {
       const res = await api.post('/api/games', {
         levelId,
