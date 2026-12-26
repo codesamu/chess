@@ -193,7 +193,7 @@ export default async function reviewView(ctx) {
     const el = stage.noteEl;
     if (cursor === 0) {
       el.className = 'note-box';
-      el.replaceChildren('Press Forward or click a move to step through the game. Your moves carry a verdict as soon as they are analysed.');
+      el.replaceChildren('Press Forward, click a move, or use the left and right arrow keys to step through the game. Every move carries a verdict as soon as it is analysed.');
       return;
     }
     const i = cursor - 1;
@@ -353,6 +353,22 @@ export default async function reviewView(ctx) {
     renderStage();
   }
 
+  // Left/right arrow keys step through the game, like in the line readers.
+  function onKey(e) {
+    if (!game || !stage || destroyed) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      jump(cursor + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      jump(cursor - 1);
+    }
+  }
+  window.addEventListener('keydown', onKey);
+
   // ── analyse a pasted link or game ─────────────────────────────
   async function analyse() {
     const text = inputEl.value.trim();
@@ -481,6 +497,7 @@ export default async function reviewView(ctx) {
     cleanup() {
       destroyed = true;
       generation++;
+      window.removeEventListener('keydown', onKey);
       board.drag = null;
     }
   };
