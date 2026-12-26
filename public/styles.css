@@ -300,6 +300,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 }
 .note-box strong { color: var(--ink); }
 .note-box.ok { border-left-color: var(--accent-strong); }
+.note-box.slim { min-height: 0; padding: 5px 10px; font-size: 13.5px; }
 .callout { background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 11px; padding: 12px 15px; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
 
 .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 22px; color: var(--muted); text-align: center; }
@@ -491,12 +492,8 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .coach-tip { flex-basis: 100%; color: var(--ink-soft); font-size: 13.5px; }
 
 /* ── game layout ───────────────────────────────────────────── */
-/* Board and side panel (engine moves, review notes) stay side by side in a
-   narrow desktop window or a vertical split screen. Only phone-width screens
-   stack them. */
 .game-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 28px; align-items: start; }
-@media (max-width: 980px) { .game-layout { gap: 18px; } }
-@media (max-width: 600px) { .game-layout { grid-template-columns: 1fr; gap: 18px; } }
+@media (max-width: 980px) { .game-layout { grid-template-columns: 1fr; gap: 16px; } }
 
 .moves {
   display: flex; flex-wrap: wrap; gap: 2px 0;

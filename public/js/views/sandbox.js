@@ -37,7 +37,7 @@ export default async function sandboxView() {
   const boardStage = h('div', { class: 'board-stage' }, evalUi.el, boardWrap);
   const boardCol = h('div', { class: 'board-col' }, topBar.el, boardStage, bottomBar.el);
 
-  const statusEl = h('div', { class: 'note-box' });
+  const statusEl = h('div', { class: 'note-box slim' });
   const topHost = h('div', { class: 'stack-s' });
   const movesEl = h('div', { class: 'moves' });
 
@@ -219,17 +219,19 @@ export default async function sandboxView() {
   const el = h('div', { class: 'stack' },
     h('div', { class: 'game-layout' },
       h('div', { class: 'stack' },
-        boardCol,
-        h('div', { class: 'controls-row' }, undoBtn, resetBtn, flipBtn)
+        boardCol
       ),
       h('div', { class: 'stack' },
         h('div', { class: 'card stack-s' },
-          h('div', { class: 'kicker' }, 'SANDBOX'),
-          h('p', { class: 'tiny muted' }, 'Move any piece, White or Black, to build the position you want. The engine looks at the position and shows the best three moves for the side to move. Tap a move to play it.'),
+          h('div', { class: 'spread' },
+            h('div', { class: 'kicker' }, 'SANDBOX'),
+            statusEl
+          ),
+          topHost,
+          h('div', { class: 'controls-row' }, undoBtn, resetBtn, flipBtn),
           h('div', { class: 'field' }, h('label', {}, 'Engine'), engineSel),
           engineNote,
-          statusEl,
-          topHost
+          h('p', { class: 'tiny muted' }, 'Move any piece, White or Black, to build the position you want. The engine looks at the position and shows the best three moves for the side to move. Tap a move to play it.')
         ),
         h('div', { class: 'card stack-s' },
           h('div', { class: 'kicker' }, 'MOVES'),
