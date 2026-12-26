@@ -599,20 +599,33 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
   .clock-face { min-height: 96px; padding: 10px 18px; }
 }
 @media (max-width: 860px) {
+  /* Phone: the clock owns the whole screen and always fits it — no scrolling. */
+  body.route-clock { overflow: hidden; }
+  .route-clock .view { padding: 0; }
   .clock-stage {
     position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60;
-    display: flex; flex-direction: column; gap: 8px;
-    height: auto; min-height: 0;
-    max-width: none; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
-    background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column; gap: 6px;
+    height: 100vh; height: 100dvh; min-height: 0;
+    max-width: none; margin: 0;
+    padding: calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+    background: var(--bg); overflow: hidden;
   }
   .clock-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .clock-setup { gap: 6px; }
-  .clock-face { flex: 1 1 0; min-height: 108px; border-radius: 18px; padding: 10px 16px; }
-  .clock-time { font-size: clamp(52px, 21vw, 128px); }
-  .clock-mid { flex-direction: column; align-items: stretch; gap: 6px; }
-  .clock-mid .clock-status { text-align: center; font-size: 13px; }
-  .clock-controls .btn { flex: 1 1 0; min-width: 0; padding: 0 10px; }
+  .clock-top .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  .clock-setup { gap: 4px; }
+  .clock-presets { padding-bottom: 0; }
+  .clock-presets .chip { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
+  .clock-custom { gap: 6px; }
+  .clock-custom label { font-size: 11.5px; gap: 4px; }
+  .clock-custom .input { width: 52px; padding: 4px 6px; font-size: 13px; }
+  .clock-custom .btn { min-height: 30px; padding: 0 10px; font-size: 13px; }
+  .clock-face { flex: 1 1 0; min-height: 0; border-radius: 18px; padding: 8px 14px; }
+  .clock-face .clock-name { min-height: 16px; font-size: 11px; }
+  .clock-time { font-size: clamp(42px, min(19vw, 13vh), 112px); }
+  .clock-foot { font-size: 11px; }
+  .clock-mid { flex-direction: column; align-items: stretch; gap: 4px; padding: 0; }
+  .clock-mid .clock-status { text-align: center; font-size: 12.5px; min-height: 16px; }
+  .clock-controls .btn { flex: 1 1 0; min-width: 0; padding: 0 8px; min-height: 40px; font-size: 13.5px; }
   .clock-controls .clock-start { flex: 1.8 1 0; min-width: 0; }
 }
 .boot-error {

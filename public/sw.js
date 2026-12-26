@@ -1,4 +1,4 @@
-const CACHE = 'chess-v17';
+const CACHE = 'chess-v18';
 
 const ASSETS = [
   '/',
