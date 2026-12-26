@@ -320,6 +320,21 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .mat-piece { width: 21px; height: 21px; object-fit: contain; margin-right: -7px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
 .mat-piece:last-child { margin-right: 0; }
 .mat-points { font-size: 12.5px; font-weight: 650; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+/* Evaluation bar left of the board (Review, Play): white bottom, dark top. */
+.board-stage { display: flex; align-items: stretch; gap: 10px; }
+.board-stage .board-wrap { flex: 1 1 auto; min-width: 0; }
+.eval-bar { position: relative; flex: none; width: 20px; }
+.eval-track {
+  position: absolute; inset: 0; border-radius: 6px; overflow: hidden;
+  background: #2B313C; border: 1px solid var(--line);
+}
+.eval-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #EBECD0; transition: height 0.25s ease; }
+.eval-score {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-size: 9px; font-weight: 700; line-height: 1; padding: 2px 3px; border-radius: 4px;
+  background: rgba(11, 13, 17, 0.85); color: #F1EFE7; font-variant-numeric: tabular-nums;
+  white-space: nowrap; pointer-events: none;
+}
 .board {
   position: relative;
   display: grid;
@@ -617,6 +632,8 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .moves .mv .mv-mark.mistake { color: #E58F2A; }
 .moves .mv .mv-mark.blunder { color: #E5675C; }
 .moves .mv.cur .mv-mark { color: var(--accent-ink); }
+.verdict-side { display: flex; flex-direction: column; gap: 5px; }
+.verdict-side-label { font-size: 11.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .verdict-counts { display: flex; flex-wrap: wrap; gap: 6px; }
 .verdict-count {
   display: inline-flex; align-items: center; gap: 6px;

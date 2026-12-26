@@ -6,7 +6,7 @@ import {
 } from '../chess/engine.js';
 import { getBotMove, getReview } from '../chess/bot-client.js';
 import { evalText } from '../chess/coach.js';
-import { playerBar } from '../material.js';
+import { playerBar, evalBar } from '../material.js';
 
 export default async function playView(ctx) {
   const levels = ctx.app.levels && ctx.app.levels.length ? ctx.app.levels : (await api.get('/api/bootstrap')).levels;
@@ -28,7 +28,10 @@ export default async function playView(ctx) {
   const board = new Board(boardWrap, { onMove: onPlayerMove, orientation: playerColor });
   const topBar = playerBar();
   const bottomBar = playerBar();
-  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardWrap, bottomBar.el);
+  const evalUi = evalBar();
+  const boardStage = h('div', { class: 'board-stage' }, evalUi.el, boardWrap);
+  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardStage, bottomBar.el);
+  evalUi.set(0);
   const statusEl = h('div', { class: 'note-box' }, 'Choose a level and press New game.');
   const coachEl = h('div', { class: 'coach', hidden: true });
   const movesEl = h('div', { class: 'moves' });
@@ -219,6 +222,7 @@ export default async function playView(ctx) {
     lastMove = null;
     hint = null;
     hideCoach();
+    evalUi.set(0);
     const choice = colorSel.value;
     playerColor = choice === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : choice;
     board.setOrientation(playerColor);
@@ -231,6 +235,7 @@ export default async function playView(ctx) {
     if (thinking || over || !history.length) return;
     generation++;
     hideCoach();
+    evalUi.set(0);
     history.pop();
     rebuild();
     if (state.turn !== playerColor && history.length) {
@@ -292,6 +297,7 @@ export default async function playView(ctx) {
 
   function showCoach(rev) {
     const v = rev.verdict;
+    evalUi.set(playerColor === 'w' ? rev.evalAfter : -rev.evalAfter);
     coachEl.className = `coach ${v.id}`;
     coachEl.hidden = false;
     const parts = [
@@ -330,7 +336,8 @@ export default async function playView(ctx) {
         h('div', { class: 'field' }, h('label', {}, 'Bot level'), levelSel),
         blurbEl,
         h('div', { class: 'field' }, h('label', {}, 'Play as'), colorSel),
-        h('div', { class: 'row' }, newBtn)
+        h('div', { class: 'row' }, newBtn),
+        h('p', { class: 'tiny muted' }, 'Engine: the app\u2019s own JavaScript chess engine (bot.js \u2014 alpha-beta search with a piece-square evaluation) runs in a Web Worker. It is not Stockfish.')
       ),
       h('div', { class: 'card stack-s' },
         h('div', { class: 'kicker' }, 'MOVES'),

@@ -6,7 +6,7 @@ import { parseMoves } from '../chess/pgn.js';
 import { parseChessComUrl } from '../chess/tcn.js';
 import { getReview } from '../chess/bot-client.js';
 import { evalText } from '../chess/coach.js';
-import { playerBar } from '../material.js';
+import { playerBar, evalBar } from '../material.js';
 
 const VERDICT_ORDER = ['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'];
 const VERDICT_LABEL = {
@@ -66,7 +66,9 @@ export default async function reviewView(ctx) {
   const board = new Board(boardWrap, { orientation: 'w' });
   const topBar = playerBar();
   const bottomBar = playerBar();
-  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardWrap, bottomBar.el);
+  const evalUi = evalBar();
+  const boardStage = h('div', { class: 'board-stage' }, evalUi.el, boardWrap);
+  const boardCol = h('div', { class: 'board-col' }, topBar.el, boardStage, bottomBar.el);
   const resultHost = h('div', { class: 'stack' });
 
   function setError(msg) {
@@ -118,10 +120,27 @@ export default async function reviewView(ctx) {
     const out = [];
     if (!game) return out;
     for (let i = 0; i < game.plies.length; i++) {
+      if (game.plies[i].color !== game.myColor) continue;
       const rev = game.revs[i];
       if (rev && !rev.isBest && KEY_SHOWN.has(rev.verdict.id)) out.push({ i, rev });
     }
     return out;
+  }
+
+  // Evaluation shown in the bar, in centipawns from White's point of view:
+  // the move at cursor - 1 (or the position before it when showing the better
+  // move), else the latest analysed position before the cursor.
+  function whiteEval(c) {
+    if (c === 0 || !game) return 0;
+    const last = game.revs[c - 1];
+    if (showBest && last && !last.isBest) {
+      return game.plies[c - 1].color === 'w' ? last.evalBefore : -last.evalBefore;
+    }
+    for (let i = c - 1; i >= 0; i--) {
+      const r = game.revs[i];
+      if (r) return game.plies[i].color === 'w' ? r.evalAfter : -r.evalAfter;
+    }
+    return 0;
   }
 
   function renderBoard() {
@@ -150,6 +169,7 @@ export default async function reviewView(ctx) {
     }
     board.setState(st, { lastMove: last, hint, badge, interactive: false });
     updatePlayers(st);
+    evalUi.set(whiteEval(c));
   }
 
   function updatePlayers(st) {
@@ -179,14 +199,16 @@ export default async function reviewView(ctx) {
     const i = cursor - 1;
     const ply = game.plies[i];
     const rev = game.revs[i];
+    const mine = ply.color === game.myColor;
     const head = `${moveNumber(i)} ${ply.san}`;
     if (!rev) {
       el.className = 'note-box';
-      const text = ply.color === game.myColor ? 'Not analysed yet.' : 'Opponent move.';
-      el.replaceChildren(h('span', { class: 'mono' }, head), ' \u2014 ', text);
+      el.replaceChildren(h('span', { class: 'mono' }, head), ' \u2014 ', 'Not analysed yet.');
       return;
     }
     const v = rev.verdict;
+    // Eval is always shown from your point of view, so both sides read the same.
+    const myEval = mine ? rev.evalAfter : -rev.evalAfter;
     el.className = `coach ${v.id}`;
     const parts = [
       h('span', { class: `coach-badge ${v.id}` }, v.label),
@@ -194,12 +216,17 @@ export default async function reviewView(ctx) {
         h('span', { class: 'coach-move' }, head),
         ' \u2014 ',
         v.label.toLowerCase(),
-        h('span', { class: 'coach-eval' }, `  \u00b7  eval ${evalText(rev.evalAfter)}`)
+        mine ? null : ' (opponent)',
+        h('span', { class: 'coach-eval' }, `  \u00b7  eval ${evalText(myEval)}`)
       )
     ];
-    if (rev.tip) parts.push(h('span', { class: 'coach-tip' }, rev.tip));
+    if (rev.tip) {
+      const tip = mine ? rev.tip : rev.tip.replace(/^You /, 'Opponent ');
+      parts.push(h('span', { class: 'coach-tip' }, tip));
+    }
     if (showBest) {
-      parts.push(h('span', { class: 'coach-tip' }, `Showing the better move: ${rev.best.san} (eval ${evalText(rev.evalBefore)}).`));
+      const before = mine ? rev.evalBefore : -rev.evalBefore;
+      parts.push(h('span', { class: 'coach-tip' }, `Showing the better move: ${rev.best.san} (eval ${evalText(before)}).`));
     }
     el.replaceChildren(...parts);
   }
@@ -224,12 +251,17 @@ export default async function reviewView(ctx) {
     stage.movesHost.replaceChildren(h('div', { class: 'moves' }, ...kids));
   }
 
-  function renderSummary() {
+  function sideCounts(color) {
     const counts = Object.fromEntries(VERDICT_ORDER.map((k) => [k, 0]));
     for (let i = 0; i < game.plies.length; i++) {
+      if (game.plies[i].color !== color) continue;
       const rev = game.revs[i];
       if (rev) counts[rev.verdict.id] = (counts[rev.verdict.id] || 0) + 1;
     }
+    return counts;
+  }
+
+  function renderSummary() {
     const kids = [];
     if (game.meta) {
       const m = game.meta;
@@ -239,16 +271,29 @@ export default async function reviewView(ctx) {
       kids.push(h('p', { class: 'tiny mono muted' }, bits.join(' \u00b7 ')));
     }
     if (game.warning) kids.push(h('p', { class: 'tiny red' }, game.warning));
-    kids.push(h('div', { class: 'verdict-counts' },
-      ...VERDICT_ORDER.map((k) =>
-        h('span', { class: 'verdict-count' },
-          h('span', { class: `coach-badge ${k}` }, VERDICT_LABEL[k]),
-          h('span', { class: 'mono' }, String(counts[k]))
+    const meta = game.meta || {};
+    const sideLabel = (c) => {
+      const word = c === 'w' ? 'White' : 'Black';
+      if (c === game.myColor) return `You (${word})`;
+      const pname = c === 'w' ? meta.white : meta.black;
+      return pname ? `${pname} (${word})` : `Opponent (${word})`;
+    };
+    for (const c of [game.myColor, game.myColor === 'w' ? 'b' : 'w']) {
+      const counts = sideCounts(c);
+      kids.push(h('div', { class: 'verdict-side' },
+        h('div', { class: 'verdict-side-label' }, sideLabel(c)),
+        h('div', { class: 'verdict-counts' },
+          ...VERDICT_ORDER.map((k) =>
+            h('span', { class: 'verdict-count' },
+              h('span', { class: `coach-badge ${k}` }, VERDICT_LABEL[k]),
+              h('span', { class: 'mono' }, String(counts[k]))
+            )
+          )
         )
-      )
-    ));
+      ));
+    }
     if (game.status !== 'done') {
-      kids.push(h('p', { class: 'tiny muted' }, `Looking at your moves (${game.done} of ${game.total})...`));
+      kids.push(h('p', { class: 'tiny muted' }, `Looking at the moves (${game.done} of ${game.total})...`));
       stage.summaryHost.replaceChildren(...kids);
       return;
     }
@@ -291,7 +336,7 @@ export default async function reviewView(ctx) {
     stage.bestBtn.style.display = canShowBest ? '' : 'none';
     stage.bestBtn.textContent = showBest ? 'Show played move' : `Show better move (${rev ? rev.best.san : ''})`;
     if (game.status === 'done') {
-      stage.statusEl.textContent = `${game.done} of your moves checked`;
+      stage.statusEl.textContent = `${game.done} moves checked`;
     } else {
       stage.statusEl.textContent = `Analysing ${game.done}/${game.total}...`;
     }
@@ -375,6 +420,10 @@ export default async function reviewView(ctx) {
       return;
     }
 
+    const allIdxs = parsed.moves.map((_, i) => i);
+    // Your moves first, then the opponent's, so your verdicts appear sooner.
+    const order = [...myIdxs, ...allIdxs.filter((i) => !myIdxs.includes(i))];
+
     game = {
       plies: parsed.moves,
       states,
@@ -385,7 +434,7 @@ export default async function reviewView(ctx) {
       myColor,
       status: 'analysing',
       done: 0,
-      total: myIdxs.length
+      total: parsed.moves.length
     };
     cursor = 0;
     showBest = false;
@@ -393,7 +442,7 @@ export default async function reviewView(ctx) {
     buildStage();
     renderStage();
 
-    for (const i of myIdxs) {
+    for (const i of order) {
       if (gen !== generation || destroyed || game.plies !== parsed.moves) return;
       let rev = null;
       try {
@@ -417,10 +466,11 @@ export default async function reviewView(ctx) {
   const el = h('div', { class: 'stack' },
     h('div', { class: 'card stack-s' },
       h('div', { class: 'kicker' }, 'REVIEW A GAME'),
-      h('p', { class: 'tiny muted' }, 'Paste a chess.com game link, or paste the moves (PGN or "1. e4 c5 2. Nf3 ..."). Pick the side you played. The coach looks at every move you made and says where you went wrong and what was better.'),
+      h('p', { class: 'tiny muted' }, 'Paste a chess.com game link, or paste the moves (PGN or "1. e4 c5 2. Nf3 ..."). Pick the side you played. The coach looks at every move, yours and the opponent\u2019s, and says where it went wrong and what was better.'),
       inputEl,
       h('div', { class: 'field' }, h('label', {}, 'I played'), colorSel),
       h('div', { class: 'row' }, analyseBtn),
+      h('p', { class: 'tiny muted' }, 'Engine: the app\u2019s own JavaScript chess engine (bot.js \u2014 alpha-beta search with a piece-square evaluation) runs in a Web Worker at depth 3. It is not Stockfish and not an external service.'),
       errorEl
     ),
     resultHost

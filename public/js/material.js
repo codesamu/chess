@@ -7,6 +7,47 @@ import { materialInfo } from './chess/engine.js';
 const CODE = { 1: 'P', 2: 'N', 3: 'B', 4: 'R', 5: 'Q' };
 const NAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen' };
 
+const MATE_CP = 99000;
+const BAR_CLAMP = 1000; // 10 pawns of lead fill the whole bar
+
+// Vertical evaluation bar left of the board, chess.com style. cpWhite is the
+// evaluation in centipawns from White's point of view; White's part grows up
+// from the bottom, Black's down from the top.
+export function evalBar() {
+  const fillEl = h('span', { class: 'eval-fill' });
+  const trackEl = h('span', { class: 'eval-track' }, fillEl);
+  const scoreEl = h('span', { class: 'eval-score' });
+  const el = h('div', { class: 'eval-bar', role: 'img' }, trackEl, scoreEl);
+  return {
+    el,
+    set(cpWhite) {
+      const cp = Number.isFinite(cpWhite) ? cpWhite : 0;
+      let pct;
+      let text;
+      if (cp >= MATE_CP) {
+        pct = 100;
+        text = 'M';
+      } else if (cp <= -MATE_CP) {
+        pct = 0;
+        text = '-M';
+      } else {
+        const clamped = Math.max(-BAR_CLAMP, Math.min(BAR_CLAMP, cp));
+        pct = 50 + (clamped / BAR_CLAMP) * 50;
+        const v = Math.round(cp / 10) / 10;
+        text = (v > 0 ? '+' : '') + v.toFixed(1);
+      }
+      fillEl.style.height = `${pct}%`;
+      scoreEl.textContent = text;
+      const who = cp >= MATE_CP ? 'White has a forced mate'
+        : cp <= -MATE_CP ? 'Black has a forced mate'
+          : cp > 0 ? `White is ahead by ${text.slice(1)}`
+            : cp < 0 ? `Black is ahead by ${text.slice(1)}`
+              : 'Equal position';
+      el.setAttribute('aria-label', `Evaluation: ${who}`);
+    }
+  };
+}
+
 export function playerBar() {
   const nameEl = h('span', { class: 'player-name' });
   const subEl = h('span', { class: 'player-sub' });
