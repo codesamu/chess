@@ -15,6 +15,7 @@ import { playSfx, soundFor } from '../sound.js';
 const MAX_DEPTH = 5;
 const TIME_MS = 2000;
 const OLD_DEPTH = 3;
+const SF_MS = 350; // Stockfish think time per position
 const TOP_N = 3;
 const RANK_LABEL = ['Best', '2nd', '3rd'];
 const RANK_CLASS = ['best', 'excellent', 'good'];
@@ -25,7 +26,7 @@ export default async function sandboxView() {
   let history = []; // [{ san, color }]
   let lastMove = null;
   let top = null; // null = engine thinking, [] = no legal moves
-  let engine = 'new'; // 'new' = improved search, 'old' = frozen depth-3 engine
+  let engine = 'sf'; // 'sf' = Stockfish, 'new' = improved JS search, 'old' = frozen depth-3 JS engine
   let analysisGen = 0;
   let destroyed = false;
 
@@ -42,10 +43,11 @@ export default async function sandboxView() {
   const movesEl = h('div', { class: 'moves' });
 
   const engineSel = h('select', { class: 'select' },
-    h('option', { value: 'new' }, 'Improved — deeper search'),
-    h('option', { value: 'old' }, 'Old — fixed depth 3')
+    h('option', { value: 'sf' }, 'Stockfish — fast and strong'),
+    h('option', { value: 'new' }, 'Improved — JS deeper search'),
+    h('option', { value: 'old' }, 'Old — JS fixed depth 3')
   );
-  const engineNote = h('p', { class: 'tiny muted' }, 'Improved engine: looks deeper and sees mates at the end of the line.');
+  const engineNote = h('p', { class: 'tiny muted' }, 'Stockfish 19: fast and strong. The answer comes in about half a second.');
   engineSel.addEventListener('change', engineChanged);
 
   const resetBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: reset },
@@ -146,6 +148,7 @@ export default async function sandboxView() {
         depth: engine === 'old' ? OLD_DEPTH : MAX_DEPTH,
         maxDepth: MAX_DEPTH,
         timeMs: TIME_MS,
+        movetime: SF_MS,
         limit: TOP_N
       });
     } catch {
@@ -157,10 +160,12 @@ export default async function sandboxView() {
   }
 
   function engineChanged() {
-    engine = engineSel.value === 'old' ? 'old' : 'new';
+    engine = engineSel.value === 'old' ? 'old' : engineSel.value === 'new' ? 'new' : 'sf';
     engineNote.textContent = engine === 'old'
       ? 'Old engine: fixed depth 3. It cannot see a mate that lands on its last move.'
-      : 'Improved engine: looks deeper and sees mates at the end of the line.';
+      : engine === 'new'
+        ? 'Improved JS engine: looks deeper and sees mates at the end of the line.'
+        : 'Stockfish 19: fast and strong. The answer comes in about half a second.';
     analyse();
   }
 

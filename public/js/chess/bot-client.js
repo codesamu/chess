@@ -58,16 +58,34 @@ export async function getBotMove(fen, level) {
 }
 
 // Top moves for the side to move in fen, best first (sandbox). `engine: 'old'`
-// runs the frozen original engine at depth 3; the default is the improved
-// iterative-deepening search (up to maxDepth under timeMs). Falls back to a
-// synchronous search on the main thread.
+// runs the frozen original engine at depth 3; `engine: 'new'` the improved
+// iterative-deepening JS search (up to maxDepth under timeMs); the default
+// 'sf' asks Stockfish 19 in its own worker, which answers much faster. If
+// Stockfish cannot load, the improved JS search runs instead.
 export async function getTopMoves(fen, opts = {}) {
   const legacy = opts.engine === 'old';
+  const improved = opts.engine === 'new';
   const limit = Number(opts.limit) || 3;
   const maxDepth = Number(opts.maxDepth) || 5;
   const depth = Number(opts.depth) || (legacy ? 3 : maxDepth);
   const timeMs = Number(opts.timeMs) || 1500;
-  const data = await askWorker({ task: 'sandbox', fen, engine: legacy ? 'old' : 'new', depth: legacy ? depth : maxDepth, maxDepth, timeMs, limit });
+  if (!legacy && !improved) {
+    const [{ stockfishTopMoves }, { parseFen, findMoveByUci, toSan }] = await Promise.all([
+      import('./stockfish.js'),
+      import('./engine.js')
+    ]);
+    const sf = await stockfishTopMoves(fen, { limit, movetime: Number(opts.movetime) || 350 });
+    if (sf) {
+      const state = parseFen(fen);
+      const top = [];
+      for (const m of sf) {
+        const mv = findMoveByUci(state, m.uci);
+        if (mv) top.push({ uci: m.uci, san: toSan(state, mv), score: m.score });
+      }
+      return top.slice(0, limit);
+    }
+  }
+  const data = legacy ? await askWorker({ task: 'sandbox', fen, engine: 'old', depth: 3, maxDepth: 3, timeMs, limit }) : await askWorker({ task: 'sandbox', fen, engine: 'new', depth: maxDepth, maxDepth, timeMs, limit });
   if (data && Array.isArray(data.top)) return data.top;
   const [{ parseFen, toSan, uciOf }] = await Promise.all([import('./engine.js')]);
   const state = parseFen(fen);
