@@ -22,8 +22,11 @@ test('evalText shows pawns or mate', () => {
   assert.equal(evalText(30), '+0.3');
   assert.equal(evalText(-140), '-1.4');
   assert.equal(evalText(0), '0.0');
-  assert.equal(evalText(99950), 'forced mate');
-  assert.equal(evalText(-99950), 'mate against you');
+  assert.equal(evalText(99999), 'M1');
+  assert.equal(evalText(99997), 'M2');
+  assert.equal(evalText(99995), 'M3');
+  assert.equal(evalText(-99999), '-M1');
+  assert.equal(evalText(-99997), '-M2');
 });
 
 test('the mate in 1 is the best move', () => {
@@ -37,7 +40,7 @@ test('the mate in 1 is the best move', () => {
   assert.equal(rev.best.uci, 'a1a8');
   assert.equal(rev.tip, null);
   assert.ok(rev.evalAfter > 90000, `evalAfter ${rev.evalAfter} should be a forced mate`);
-  assert.equal(evalText(rev.evalAfter), 'forced mate');
+  assert.equal(evalText(rev.evalAfter), 'M1');
 });
 
 test('missing the mate in 1 is a blunder with a forced-mate tip', () => {
@@ -50,7 +53,7 @@ test('missing the mate in 1 is a blunder with a forced-mate tip', () => {
   assert.equal(rev.verdict.id, 'blunder');
   assert.equal(rev.best.san, 'Ra8#');
   assert.ok(rev.cpLoss > 1000, `cpLoss ${rev.cpLoss} should be huge`);
-  assert.match(rev.tip, /You had a forced mate: Ra8#\./);
+  assert.match(rev.tip, /You had mate in 1: Ra8#\./);
 });
 
 test('letting the rook hang is a blunder and names a better move', () => {

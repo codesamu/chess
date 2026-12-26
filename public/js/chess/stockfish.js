@@ -7,7 +7,7 @@
 // /vendor/stockfish/COPYING.txt). The worker script finds the .wasm beside it.
 
 const SF_URL = '/vendor/stockfish/stockfish-19-lite-single.js';
-const MATE_SCORE = 99999; // matches bot.js MATE (100000) minus a small margin
+const MATE_BASE = 100000; // matches bot.js MATE
 const LOAD_TIMEOUT_MS = 20000;
 
 let worker = null;
@@ -93,9 +93,14 @@ async function start(job) {
     : `go movetime ${job.movetime}`);
 }
 
+// Stockfish counts moves to mate; bot.js uses MATE - plies (odd plies for a
+// mate by the side to move), so a mate in 1 is 99999, mate in 2 is 99997 and
+// mate in 3 is 99995. Keeping the distance lets the UI show "M1", "M2", "M3".
 function scoreOf(kind, value) {
-  if (kind === 'mate') return value > 0 ? MATE_SCORE : -MATE_SCORE;
-  return value;
+  if (kind !== 'mate') return value;
+  const n = Math.max(1, Math.abs(value));
+  const score = MATE_BASE - (2 * n - 1);
+  return value > 0 ? score : -score;
 }
 
 // Top moves for the side to move in fen, best first: [{ uci, score }] with the

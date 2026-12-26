@@ -8,7 +8,7 @@ import {
   startingPosition, cloneState, applyMove, findMoveByUci, toSan, toFen, gameStatus, pieceColor
 } from '../chess/engine.js';
 import { getTopMoves } from '../chess/bot-client.js';
-import { evalText } from '../chess/coach.js';
+import { evalText, mateIn } from '../chess/coach.js';
 import { playerBar, evalBar } from '../material.js';
 import { playSfx, soundFor } from '../sound.js';
 
@@ -70,7 +70,9 @@ export default async function sandboxView() {
       if (st.result === 'draw') return `Draw \u2014 ${st.reason}.`;
       return `Checkmate \u2014 ${sideName(st.result)} wins.`;
     }
-    return `${sideName(state.turn)} to move.${st.check ? ' Check.' : ''}`;
+    const m = top && top.length ? mateIn(top[0].score) : 0;
+    const mateSay = m > 0 ? ` Mate in ${m}.` : '';
+    return `${sideName(state.turn)} to move.${st.check ? ' Check.' : ''}${mateSay}`;
   }
 
   function updatePlayers() {
@@ -95,6 +97,7 @@ export default async function sandboxView() {
   }
 
   function renderAnalysis() {
+    statusEl.textContent = statusText();
     if (top === null) {
       topHost.replaceChildren(h('p', { class: 'tiny muted' }, 'Engine is thinking...'));
       return;
@@ -111,8 +114,12 @@ export default async function sandboxView() {
     const cpWhite = state.turn === 'w' ? top[0].score : -top[0].score;
     evalUi.set(cpWhite);
     topHost.replaceChildren(
-      ...top.map((m, i) =>
-        h('button', {
+      ...top.map((m, i) => {
+        const mate = mateIn(m.score);
+        const tip = mate > 0 ? `Mate in ${mate}`
+          : mate < 0 ? `Mated in ${-mate}`
+            : `eval ${evalText(m.score)}`;
+        return h('button', {
           type: 'button',
           class: 'moment',
           title: `Play ${m.san}`,
@@ -120,9 +127,9 @@ export default async function sandboxView() {
         },
           h('span', { class: `coach-badge ${RANK_CLASS[i] || 'good'}` }, RANK_LABEL[i] || `${i + 1}th`),
           h('span', { class: 'm-move' }, m.san),
-          h('span', { class: 'm-tip' }, `eval ${evalText(m.score)}`)
-        )
-      )
+          h('span', { class: 'm-tip' }, tip)
+        );
+      })
     );
   }
 

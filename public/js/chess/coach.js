@@ -89,10 +89,10 @@ export function reviewPosition(state, move, { depth = 3 } = {}) {
   }
   const bestSan = toSan(state, best.move);
   const san = toSan(state, move);
-  const bestIsMate = best.score >= MATE - MATE_LINE;
+  const bestMate = mateIn(best.score);
 
   let tip = null;
-  if (bestIsMate && !isBest) tip = `You had a forced mate: ${bestSan}.`;
+  if (bestMate > 0 && !isBest) tip = `You had mate in ${bestMate}: ${bestSan}.`;
   else if (!isBest && cpLoss >= 100) tip = `Better was ${bestSan}.`;
 
   return {
@@ -109,10 +109,21 @@ export function reviewPosition(state, move, { depth = 3 } = {}) {
   };
 }
 
-// Centipawns -> short text from the player's point of view.
+// Forced-mate distance in a score (bot.js and stockfish.js both encode a mate
+// as MATE - plies): positive = the side to move mates in that many moves,
+// negative = the side to move is mated. 0 means no forced mate.
+export function mateIn(cp) {
+  if (cp >= MATE - MATE_LINE) return Math.max(1, Math.ceil((MATE - cp) / 2));
+  if (cp <= -(MATE - MATE_LINE)) return -Math.max(1, Math.ceil((MATE + cp) / 2));
+  return 0;
+}
+
+// Centipawns -> short text from the side to move's point of view, chess.com
+// style: "M1", "M2", "-M2" for a forced mate, otherwise a pawn value.
 export function evalText(cp) {
-  if (cp >= MATE - MATE_LINE) return 'forced mate';
-  if (cp <= -(MATE - MATE_LINE)) return 'mate against you';
+  const m = mateIn(cp);
+  if (m > 0) return `M${m}`;
+  if (m < 0) return `-M${-m}`;
   const v = Math.round(cp / 10) / 10;
   return (v > 0 ? '+' : '') + v.toFixed(1);
 }

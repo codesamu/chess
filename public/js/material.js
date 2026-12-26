@@ -3,6 +3,7 @@
 
 import { h } from './ui.js';
 import { materialInfo } from './chess/engine.js';
+import { mateIn } from './chess/coach.js';
 
 const CODE = { 1: 'P', 2: 'N', 3: 'B', 4: 'R', 5: 'Q' };
 const NAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen' };
@@ -26,10 +27,10 @@ export function evalBar() {
       let text;
       if (cp >= MATE_CP) {
         pct = 100;
-        text = 'M';
+        text = `M${Math.abs(mateIn(cp)) || 1}`;
       } else if (cp <= -MATE_CP) {
         pct = 0;
-        text = '-M';
+        text = `-M${Math.abs(mateIn(cp)) || 1}`;
       } else {
         const clamped = Math.max(-BAR_CLAMP, Math.min(BAR_CLAMP, cp));
         pct = 50 + (clamped / BAR_CLAMP) * 50;
@@ -38,8 +39,9 @@ export function evalBar() {
       }
       fillEl.style.height = `${pct}%`;
       scoreEl.textContent = text;
-      const who = cp >= MATE_CP ? 'White has a forced mate'
-        : cp <= -MATE_CP ? 'Black has a forced mate'
+      const mate = Math.abs(mateIn(cp));
+      const who = cp >= MATE_CP ? `White has mate in ${mate}`
+        : cp <= -MATE_CP ? `Black has mate in ${mate}`
           : cp > 0 ? `White is ahead by ${text.slice(1)}`
             : cp < 0 ? `Black is ahead by ${text.slice(1)}`
               : 'Equal position';
