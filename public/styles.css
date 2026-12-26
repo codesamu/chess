@@ -319,6 +319,10 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .mat-pieces { display: inline-flex; align-items: center; }
 .mat-piece { width: 21px; height: 21px; object-fit: contain; margin-right: -7px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
 .mat-piece:last-child { margin-right: 0; }
+/* Captured black pieces are dark on the dark page: give them a light outline. */
+.mat-piece[src*="/cburnett/b"] {
+  filter: drop-shadow(0 0 1px rgba(241, 239, 231, 0.95)) drop-shadow(0 0 1.5px rgba(241, 239, 231, 0.75));
+}
 .mat-points { font-size: 12.5px; font-weight: 650; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 /* Evaluation bar left of the board (Review, Play): white bottom, dark top. */
 .board-stage { display: flex; align-items: stretch; gap: 10px; }
