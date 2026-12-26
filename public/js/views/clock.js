@@ -24,6 +24,9 @@ function fmt(ms) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+// Mobile-first chess clock: two big tap zones stacked like a real clock.
+// The player who has just moved taps their own (highlighted) clock: their
+// clock stops, gets the increment, and the opponent's clock starts running.
 export default function clockView() {
   let saved = { min: 10, inc: 5 };
   try {
@@ -41,16 +44,6 @@ export default function clockView() {
   let ticker = null;
   let lastStamp = 0;
   let soundOn = true;
-
-  const whiteFace = h('div', { class: 'clock-face', role: 'button', tabindex: '0' });
-  const blackFace = h('div', { class: 'clock-face', role: 'button', tabindex: '0' });
-  const statusEl = h('div', { class: 'clock-status' }, 'Tap the other clock after you move. Space does the same.');
-  const presetsEl = h('div', { class: 'row' });
-  const minInput = h('input', { class: 'input', type: 'number', min: '1', max: '180', step: '1', value: String(saved.min) });
-  const incInput = h('input', { class: 'input', type: 'number', min: '0', max: '60', step: '1', value: String(saved.inc) });
-  const startBtn = h('button', { class: 'btn primary small', type: 'button', onclick: toggleStart }, 'Start');
-  const resetBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: () => reset(true) }, h('span', { html: icon('refresh', 14) }), 'Reset');
-  const soundBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: toggleSound }, 'Sound on');
 
   function beep(times = 1) {
     if (!soundOn) return;
@@ -75,6 +68,14 @@ export default function clockView() {
     } catch {}
   }
 
+  function other(color) {
+    return color === 'w' ? 'b' : 'w';
+  }
+
+  function fresh() {
+    return whiteMs === baseMs && blackMs === baseMs && !running && !flagged;
+  }
+
   function remaining(color) {
     if (color !== active || !running) return color === 'w' ? whiteMs : blackMs;
     const elapsed = Date.now() - lastStamp;
@@ -90,36 +91,72 @@ export default function clockView() {
     lastStamp = now;
   }
 
+  // ── faces (built once, text updated in paint) ───────────────
+  function makeFace(color) {
+    const tag = h('span', { class: 'clock-tag' });
+    const time = h('div', { class: 'clock-time' }, fmt(baseMs));
+    const foot = h('div', { class: 'clock-foot' });
+    const el = h('button', { type: 'button', class: 'clock-face', onclick: () => press(color) },
+      h('div', { class: 'clock-name' },
+        h('span', { class: 'clock-name-text' }, color === 'w' ? 'White' : 'Black'),
+        tag
+      ),
+      time,
+      foot
+    );
+    return { el, tag, time, foot, color, lastTime: '', lastTag: '', lastFoot: '', lastClass: '' };
+  }
+  const whiteFace = makeFace('w');
+  const blackFace = makeFace('b');
+  const faces = { w: whiteFace, b: blackFace };
+
+  const faceHint = (color) => {
+    const f = faces[color];
+    const show = flagged === color ? 0 : remaining(color);
+    const isActive = (running || !fresh()) && active === color && !flagged;
+    const cls = `clock-face${isActive ? ' active' : ''}${show < LOW_MS && show > 0 && !flagged ? ' low' : ''}${flagged === color ? ' flagged' : ''}`;
+    if (f.el.className !== cls) f.el.className = cls;
+    const t = fmt(show);
+    if (f.lastTime !== t) {
+      f.time.textContent = t;
+      f.lastTime = t;
+    }
+    const tagText = flagged === color ? 'Time up' : isActive ? (running ? 'To move' : 'Paused') : '';
+    if (f.lastTag !== tagText) {
+      f.tag.textContent = tagText;
+      f.tag.classList.toggle('on', Boolean(tagText));
+      f.lastTag = tagText;
+    }
+    const footText = `${Math.round(baseMs / 60000)} min + ${incMs / 1000} sec`;
+    if (f.lastFoot !== footText) {
+      f.foot.textContent = footText;
+      f.lastFoot = footText;
+    }
+    const label = `${color === 'w' ? 'White' : 'Black'} clock, ${fmt(show)}${isActive ? ', to move' : ''}`;
+    f.el.setAttribute('aria-label', label);
+  };
+
+  const statusEl = h('div', { class: 'clock-status' });
+  const presetsEl = h('div', { class: 'clock-presets' });
+  const minInput = h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: '1', max: '180', step: '1', value: String(saved.min), 'aria-label': 'Minutes' });
+  const incInput = h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: '0', max: '60', step: '1', value: String(saved.inc), 'aria-label': 'Increment in seconds' });
+  const startBtn = h('button', { class: 'btn primary clock-start', type: 'button', onclick: toggleStart }, 'Start');
+  const resetBtn = h('button', { class: 'btn ghost', type: 'button', onclick: () => reset() }, h('span', { html: icon('refresh', 15) }), 'Reset');
+  const soundBtn = h('button', { class: 'btn ghost', type: 'button', onclick: toggleSound }, 'Sound on');
+
   function paint() {
-    const wShow = flagged === 'w' ? 0 : remaining('w');
-    const bShow = flagged === 'b' ? 0 : remaining('b');
-    whiteFace.className = `clock-face${active === 'w' && (running || !flagged) ? ' active' : ''}${wShow < LOW_MS && wShow > 0 ? ' low' : ''}${flagged === 'w' ? ' flagged' : ''}`;
-    blackFace.className = `clock-face${active === 'b' && (running || !flagged) ? ' active' : ''}${bShow < LOW_MS && bShow > 0 ? ' low' : ''}${flagged === 'b' ? ' flagged' : ''}`;
-    whiteFace.replaceChildren(
-      h('div', { class: 'clock-name' },
-        h('span', { class: 'kicker' }, 'WHITE'),
-        h('span', { class: 'tag' }, running && active === 'w' && !flagged ? 'TO MOVE' : '')
-      ),
-      h('div', { class: 'clock-time' }, fmt(wShow)),
-      h('div', { class: 'tiny mono muted' }, `${Math.round(baseMs / 60000)} + ${incMs / 1000} \u00b7 tap to switch`)
-    );
-    blackFace.replaceChildren(
-      h('div', { class: 'clock-name' },
-        h('span', { class: 'kicker' }, 'BLACK'),
-        h('span', { class: 'tag' }, running && active === 'b' && !flagged ? 'TO MOVE' : '')
-      ),
-      h('div', { class: 'clock-time' }, fmt(bShow)),
-      h('div', { class: 'tiny mono muted' }, `${Math.round(baseMs / 60000)} + ${incMs / 1000} \u00b7 tap to switch`)
-    );
-    startBtn.textContent = running ? 'Pause' : flagged ? 'New game' : whiteMs === baseMs && blackMs === baseMs ? 'Start' : 'Resume';
+    faceHint('w');
+    faceHint('b');
+    startBtn.textContent = running ? 'Pause' : flagged ? 'New game' : fresh() ? 'Start' : 'Resume';
     if (flagged) {
-      statusEl.textContent = `${flagged === 'w' ? 'White' : 'Black'} ran out of time \u2014 ${flagged === 'w' ? 'Black' : 'White'} wins. Press Reset for a new game.`;
+      statusEl.textContent = `${flagged === 'w' ? 'White' : 'Black'} ran out of time \u2014 ${other(flagged) === 'w' ? 'White' : 'Black'} wins.`;
     } else if (running) {
-      statusEl.textContent = `${active === 'w' ? 'White' : 'Black'} to move. Tap the other clock after the move (Space).`;
-    } else if (whiteMs < baseMs || blackMs < baseMs) {
-      statusEl.textContent = 'Paused. Press Start to resume.';
+      const w = active === 'w' ? 'White' : 'Black';
+      statusEl.textContent = `${w} to move \u2014 tap the highlighted clock after the move.`;
+    } else if (!fresh()) {
+      statusEl.textContent = 'Paused. Press Resume to continue.';
     } else {
-      statusEl.textContent = 'Tap the other clock after you move. Space does the same.';
+      statusEl.textContent = 'Tap Start or a clock to begin. Tap the highlighted clock after each move.';
     }
   }
 
@@ -153,7 +190,7 @@ export default function clockView() {
   }
 
   function start() {
-    if (flagged) reset(false);
+    if (flagged) reset();
     running = true;
     lastStamp = Date.now();
     startTicker();
@@ -171,29 +208,26 @@ export default function clockView() {
     }
   }
 
-  // A player who just moved taps their own clock: their clock gets the
-  // increment and the other clock starts running.
+  // Tap the running player's clock after they have moved: their clock stops
+  // and gets the increment, the opponent's clock starts.
   function press(color) {
     if (flagged) return;
     if (!running) {
-      if (color === active) {
-        start();
-      }
+      if (!fresh()) return; // paused mid-game: use Resume
+      active = color;
+      start();
       return;
     }
-    if (color === active) return;
+    if (color !== active) return;
     settle();
     if (active === 'w') whiteMs += incMs;
     else blackMs += incMs;
-    active = color;
+    active = other(active);
     lastStamp = Date.now();
     paint();
   }
 
-  function reset(confirmMsg) {
-    if (confirmMsg && (whiteMs < baseMs || blackMs < baseMs) && running) {
-      // still reset, no dialog: the button is explicit
-    }
+  function reset() {
     running = false;
     flagged = null;
     stopTicker();
@@ -212,7 +246,7 @@ export default function clockView() {
     } catch {}
     minInput.value = String(min);
     incInput.value = String(inc);
-    reset(false);
+    reset();
     renderPresets();
   }
 
@@ -245,47 +279,33 @@ export default function clockView() {
     if (e.code === 'Space') {
       e.preventDefault();
       if (!running) start();
-      else press(active === 'w' ? 'b' : 'w');
+      else press(active);
     } else if (e.key === 'p' || e.key === 'P') {
       toggleStart();
     } else if (e.key === 'r' || e.key === 'R') {
-      reset(false);
+      reset();
     }
   }
   window.addEventListener('keydown', onKey);
 
-  whiteFace.addEventListener('click', () => press('w'));
-  blackFace.addEventListener('click', () => press('b'));
-  whiteFace.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') press('w');
-  });
-  blackFace.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') press('b');
-  });
-
   renderPresets();
   paint();
 
-  const el = h('div', { class: 'clock-stage stack' },
-    h('div', { class: 'row' },
-      h('span', { class: 'kicker' }, 'PRESETS'),
-      presetsEl
+  const el = h('div', { class: 'clock-stage' },
+    h('div', { class: 'clock-setup' },
+      presetsEl,
+      h('div', { class: 'clock-custom' },
+        h('label', {}, 'Min', minInput),
+        h('label', {}, 'Inc', incInput),
+        h('button', { class: 'btn small ghost', type: 'button', onclick: applyCustom }, 'Set')
+      )
     ),
-    blackFace,
+    blackFace.el,
     h('div', { class: 'clock-mid' },
       statusEl,
-      h('div', { class: 'controls-row' }, startBtn, resetBtn, soundBtn)
+      h('div', { class: 'clock-controls' }, startBtn, resetBtn, soundBtn)
     ),
-    whiteFace,
-    h('div', { class: 'card stack-s' },
-      h('div', { class: 'kicker' }, 'CUSTOM TIME'),
-      h('div', { class: 'row', style: { alignItems: 'flex-end' } },
-        h('div', { class: 'field', style: { width: '130px' } }, h('label', {}, 'Minutes'), minInput),
-        h('div', { class: 'field', style: { width: '130px' } }, h('label', {}, 'Increment (s)'), incInput),
-        h('button', { class: 'btn small', type: 'button', onclick: applyCustom }, 'Set clock')
-      ),
-      h('p', { class: 'tiny muted' }, 'For a real board: set the time, press Start, then tap the other player\u2019s clock after each move. The clock of the player who just moved gets the increment. Keys: Space = move made, P = pause, R = reset. The clock lives in this browser only and is not saved to your progress.')
-    )
+    whiteFace.el
   );
 
   return {

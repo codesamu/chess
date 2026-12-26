@@ -27,7 +27,7 @@ const NAV = [
     items: [
       { id: 'play', label: 'Play the bot', icon: 'bot', sub: 'Practise against a built-in engine.' },
       { id: 'review', label: 'Review', icon: 'target', sub: 'Check your own games move by move.' },
-      { id: 'clock', label: 'Clock', icon: 'clock', sub: 'A simple clock for a real board.' }
+      { id: 'clock', label: 'Clock', icon: 'clock', sub: 'A big-button clock for a real board.' }
     ]
   },
   {
