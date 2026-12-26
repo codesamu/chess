@@ -1,0 +1,398 @@
+import { api } from '../api.js';
+import { h, icon, toast, pct } from '../ui.js';
+import { Board } from '../board.js';
+import { startingPosition, cloneState, applyMove, findMoveByUci, toSan, uciOf } from '../chess/engine.js';
+import { parseMoves } from '../chess/pgn.js';
+import { parseChessComUrl } from '../chess/tcn.js';
+import { getReview } from '../chess/bot-client.js';
+import { evalText } from '../chess/coach.js';
+
+const VERDICT_ORDER = ['best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'];
+const VERDICT_LABEL = {
+  best: 'Best move', excellent: 'Excellent', good: 'Good',
+  inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder'
+};
+const MARKS = { inaccuracy: '?!', mistake: '?', blunder: '??' };
+const KEY_SHOWN = new Set(['inaccuracy', 'mistake', 'blunder']);
+
+const moveNumber = (ply) => (ply % 2 === 0 ? `${ply / 2 + 1}.` : `${Math.floor(ply / 2) + 1}...`);
+
+// Replay the parsed moves once: states[k] is the position after k plies.
+function buildStates(plies) {
+  let cur = startingPosition();
+  const states = [cur];
+  const moveObjs = [];
+  for (let i = 0; i < plies.length; i++) {
+    const m = findMoveByUci(cur, plies[i].uci);
+    if (!m) throw new Error(`Move ${i + 1} (${plies[i].uci}) is not legal in this position.`);
+    applyMove(cur, m);
+    cur = cloneState(cur);
+    states.push(cloneState(cur)); // a snapshot per ply: cur itself moves on next time
+    moveObjs.push(m);
+  }
+  return { states, moveObjs };
+}
+
+export default async function reviewView(ctx) {
+  let generation = 0;
+  let destroyed = false;
+  let game = null; // { plies, states, moveObjs, revs, meta, warning, myColor, status, done, total }
+  let cursor = 0;
+  let showBest = false;
+  let stage = null;
+
+  const inputEl = h('textarea', {
+    class: 'review-input',
+    rows: '4',
+    placeholder: 'Paste a chess.com game link (https://www.chess.com/analysis/game/live/.../analysis) or the moves / a PGN: 1. e4 c6 2. d4 d5 ...',
+    spellcheck: 'false',
+    autocomplete: 'off'
+  });
+  const colorSel = h('select', { class: 'select' },
+    h('option', { value: 'w' }, 'White'),
+    h('option', { value: 'b' }, 'Black')
+  );
+  const analyseBtn = h('button', { class: 'btn primary', type: 'button', onclick: analyse },
+    h('span', { html: icon('target', 15) }), 'Analyse game');
+  const errorEl = h('div', { class: 'note-box', hidden: true });
+  const boardWrap = h('div', { class: 'board-wrap' });
+  const board = new Board(boardWrap, { orientation: 'w' });
+  const resultHost = h('div', { class: 'stack' });
+
+  function setError(msg) {
+    if (!msg) {
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+      return;
+    }
+    errorEl.hidden = false;
+    errorEl.textContent = msg;
+  }
+
+  // ── the analysed game on screen ───────────────────────────────
+  function buildStage() {
+    const movesHost = h('div');
+    const noteEl = h('div', { class: 'note-box' });
+    const summaryHost = h('div', { class: 'stack-s' });
+    const statusEl = h('div', { class: 'tiny muted mono' });
+    const trackEl = h('div', { class: 'progress-track', style: { height: '8px' } }, h('span'));
+    const startBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: () => jump(0) }, 'Start');
+    const prevBtn = h('button', { class: 'btn small', type: 'button', onclick: () => jump(cursor - 1) }, '\u25C0 Back');
+    const nextBtn = h('button', { class: 'btn small primary', type: 'button', onclick: () => jump(cursor + 1) }, 'Forward \u25B6');
+    const endBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: () => jump(game.plies.length) }, 'End');
+    const bestBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: toggleBest }, 'Show better move');
+    stage = { movesHost, noteEl, summaryHost, statusEl, trackEl, startBtn, prevBtn, nextBtn, endBtn, bestBtn };
+    resultHost.replaceChildren(
+      h('div', { class: 'game-layout' },
+        h('div', { class: 'stack' },
+          boardWrap,
+          h('div', { class: 'controls-row' }, startBtn, prevBtn, nextBtn, endBtn, bestBtn)
+        ),
+        h('div', { class: 'stack' },
+          h('div', { class: 'card red stack-s' },
+            h('div', { class: 'spread' }, h('div', { class: 'kicker' }, 'GAME REVIEW'), statusEl),
+            trackEl,
+            summaryHost
+          ),
+          h('div', { class: 'card stack-s' },
+            h('div', { class: 'kicker' }, 'MOVES'),
+            movesHost,
+            noteEl
+          )
+        )
+      )
+    );
+  }
+
+  function keyMoments() {
+    const out = [];
+    if (!game) return out;
+    for (let i = 0; i < game.plies.length; i++) {
+      const rev = game.revs[i];
+      if (rev && !rev.isBest && KEY_SHOWN.has(rev.verdict.id)) out.push({ i, rev });
+    }
+    return out;
+  }
+
+  function renderBoard() {
+    const c = cursor;
+    let st = game.states[c];
+    let last = c > 0 ? game.moveObjs[c - 1] : null;
+    let hint = null;
+    if (showBest && c > 0) {
+      const rev = game.revs[c - 1];
+      if (rev && !rev.isBest) {
+        st = game.states[c - 1];
+        last = c > 1 ? game.moveObjs[c - 2] : null;
+        hint = findMoveByUci(st, rev.best.uci);
+      }
+    }
+    board.setState(st, { lastMove: last, hint, interactive: false });
+  }
+
+  function renderNote() {
+    const el = stage.noteEl;
+    if (cursor === 0) {
+      el.className = 'note-box';
+      el.replaceChildren('Press Forward or click a move to step through the game. Your moves carry a verdict as soon as they are analysed.');
+      return;
+    }
+    const i = cursor - 1;
+    const ply = game.plies[i];
+    const rev = game.revs[i];
+    const head = `${moveNumber(i)} ${ply.san}`;
+    if (!rev) {
+      el.className = 'note-box';
+      const text = ply.color === game.myColor ? 'Not analysed yet.' : 'Opponent move.';
+      el.replaceChildren(h('span', { class: 'mono' }, head), ' \u2014 ', text);
+      return;
+    }
+    const v = rev.verdict;
+    el.className = `coach ${v.id}`;
+    const parts = [
+      h('span', { class: `coach-badge ${v.id}` }, v.label),
+      h('span', { class: 'coach-main' },
+        h('span', { class: 'coach-move' }, head),
+        ' \u2014 ',
+        v.label.toLowerCase(),
+        h('span', { class: 'coach-eval' }, `  \u00b7  eval ${evalText(rev.evalAfter)}`)
+      )
+    ];
+    if (rev.tip) parts.push(h('span', { class: 'coach-tip' }, rev.tip));
+    if (showBest) {
+      parts.push(h('span', { class: 'coach-tip' }, `Showing the better move: ${rev.best.san} (eval ${evalText(rev.evalBefore)}).`));
+    }
+    el.replaceChildren(...parts);
+  }
+
+  function renderMoves() {
+    const plies = game.plies;
+    const kids = [];
+    for (let i = 0; i < plies.length; i += 2) {
+      kids.push(h('span', { class: 'mv', style: { color: 'var(--dim)', cursor: 'default' } }, `${i / 2 + 1}.`));
+      for (let j = i; j < Math.min(i + 2, plies.length); j++) {
+        const rev = game.revs[j];
+        const mark = rev && MARKS[rev.verdict.id]
+          ? h('span', { class: `mv-mark ${rev.verdict.id}` }, MARKS[rev.verdict.id])
+          : null;
+        kids.push(h('span', {
+          class: `mv${cursor === j + 1 ? ' cur' : ''}`,
+          style: { cursor: 'pointer' },
+          onclick: () => jump(j + 1)
+        }, plies[j].san, mark));
+      }
+    }
+    stage.movesHost.replaceChildren(h('div', { class: 'moves' }, ...kids));
+  }
+
+  function renderSummary() {
+    const counts = Object.fromEntries(VERDICT_ORDER.map((k) => [k, 0]));
+    for (let i = 0; i < game.plies.length; i++) {
+      const rev = game.revs[i];
+      if (rev) counts[rev.verdict.id] = (counts[rev.verdict.id] || 0) + 1;
+    }
+    const kids = [];
+    if (game.meta) {
+      const m = game.meta;
+      const bits = [`${m.white || 'White'} vs ${m.black || 'Black'}`];
+      if (m.result) bits.push(m.result);
+      if (m.termination) bits.push(m.termination);
+      kids.push(h('p', { class: 'tiny mono muted' }, bits.join(' \u00b7 ')));
+    }
+    if (game.warning) kids.push(h('p', { class: 'tiny', style: { color: '#F7C045' } }, game.warning));
+    kids.push(h('div', { class: 'verdict-counts' },
+      ...VERDICT_ORDER.map((k) =>
+        h('span', { class: 'verdict-count' },
+          h('span', { class: `coach-badge ${k}` }, VERDICT_LABEL[k]),
+          h('span', { class: 'mono' }, String(counts[k]))
+        )
+      )
+    ));
+    if (game.status !== 'done') {
+      kids.push(h('p', { class: 'tiny muted' }, `Looking at your moves (${game.done} of ${game.total})...`));
+      stage.summaryHost.replaceChildren(...kids);
+      return;
+    }
+    const moments = keyMoments();
+    if (!moments.length) {
+      kids.push(h('p', { class: 'tiny muted' }, 'No inaccuracies, mistakes or blunders in your moves. Clean game.'));
+    } else {
+      kids.push(h('div', { class: 'kicker', style: { marginTop: '4px' } }, `WHERE IT WENT WRONG (${moments.length})`));
+      for (const { i, rev } of moments) {
+        const ply = game.plies[i];
+        const tip = rev.tip ? `${rev.tip} ` : '';
+        kids.push(h('button', {
+          type: 'button',
+          class: `moment${cursor === i + 1 ? ' cur' : ''}`,
+          onclick: () => jump(i + 1)
+        },
+          h('span', { class: `coach-badge ${rev.verdict.id}` }, rev.verdict.label),
+          h('span', { class: 'm-move' }, `${moveNumber(i)} ${ply.san}`),
+          h('span', { class: 'm-tip' }, `${tip}Eval ${evalText(rev.evalAfter)}.`)
+        ));
+      }
+    }
+    stage.summaryHost.replaceChildren(...kids);
+  }
+
+  function renderStage() {
+    if (!game || !stage || destroyed) return;
+    cursor = Math.max(0, Math.min(game.plies.length, cursor));
+    renderBoard();
+    renderNote();
+    renderMoves();
+    renderSummary();
+    stage.trackEl.firstChild.style.width = `${pct(cursor, game.plies.length)}%`;
+    stage.prevBtn.disabled = cursor === 0;
+    stage.startBtn.disabled = cursor === 0;
+    stage.nextBtn.disabled = cursor >= game.plies.length;
+    stage.endBtn.disabled = cursor >= game.plies.length;
+    const rev = cursor > 0 ? game.revs[cursor - 1] : null;
+    const canShowBest = Boolean(rev && !rev.isBest && rev.best && rev.best.uci);
+    stage.bestBtn.style.display = canShowBest ? '' : 'none';
+    stage.bestBtn.textContent = showBest ? 'Show played move' : `Show better move (${rev ? rev.best.san : ''})`;
+    if (game.status === 'done') {
+      stage.statusEl.textContent = `${game.done} of your moves checked`;
+    } else {
+      stage.statusEl.textContent = `Analysing ${game.done}/${game.total}...`;
+    }
+  }
+
+  function jump(c) {
+    cursor = c;
+    showBest = false;
+    renderStage();
+  }
+
+  function toggleBest() {
+    showBest = !showBest;
+    renderStage();
+  }
+
+  // ── analyse a pasted link or game ─────────────────────────────
+  async function analyse() {
+    const text = inputEl.value.trim();
+    if (!text) {
+      toast('Paste a chess.com link or the moves first.');
+      return;
+    }
+    const gen = ++generation;
+    const myColor = colorSel.value;
+    setError(null);
+    let movesText = text;
+    let meta = null;
+    let warning = null;
+    analyseBtn.disabled = true;
+
+    if (parseChessComUrl(text)) {
+      resultHost.replaceChildren(
+        h('div', { class: 'card stack-s' },
+          h('div', { class: 'kicker' }, 'GETTING THE GAME'),
+          h('p', { class: 'tiny muted' }, 'Asking chess.com for the moves...')
+        )
+      );
+      try {
+        const g = await api.post('/api/review/fetch', { url: text });
+        if (gen !== generation || destroyed) return;
+        meta = g;
+        movesText = (g.moves || []).join(' ');
+      } catch (e) {
+        if (gen !== generation || destroyed) return;
+        analyseBtn.disabled = false;
+        resultHost.replaceChildren();
+        setError(e.message || 'Could not get the game from chess.com.');
+        return;
+      }
+    }
+
+    const parsed = parseMoves(movesText);
+    if (!parsed.moves.length) {
+      analyseBtn.disabled = false;
+      resultHost.replaceChildren();
+      setError(parsed.error || 'No moves found.');
+      return;
+    }
+    if (parsed.error) warning = `Stopped reading there: ${parsed.error} Analysing the moves before it.`;
+
+    let states;
+    let moveObjs;
+    try {
+      ({ states, moveObjs } = buildStates(parsed.moves));
+    } catch (e) {
+      analyseBtn.disabled = false;
+      resultHost.replaceChildren();
+      setError(e.message);
+      return;
+    }
+
+    const myIdxs = [];
+    for (let i = 0; i < parsed.moves.length; i++) {
+      if (parsed.moves[i].color === myColor) myIdxs.push(i);
+    }
+    if (!myIdxs.length) {
+      analyseBtn.disabled = false;
+      resultHost.replaceChildren();
+      setError(`There are no ${myColor === 'w' ? 'White' : 'Black'} moves in that game.`);
+      return;
+    }
+
+    game = {
+      plies: parsed.moves,
+      states,
+      moveObjs,
+      revs: new Array(parsed.moves.length).fill(null),
+      meta,
+      warning,
+      myColor,
+      status: 'analysing',
+      done: 0,
+      total: myIdxs.length
+    };
+    cursor = 0;
+    showBest = false;
+    board.setOrientation(myColor);
+    buildStage();
+    renderStage();
+
+    for (const i of myIdxs) {
+      if (gen !== generation || destroyed || game.plies !== parsed.moves) return;
+      let rev = null;
+      try {
+        rev = await getReview(game.plies[i].fenBefore, game.plies[i].uci, 3);
+      } catch {
+        rev = null;
+      }
+      if (gen !== generation || destroyed || game.plies !== parsed.moves) return;
+      game.revs[i] = rev;
+      game.done++;
+      if (game.done >= game.total) game.status = 'done';
+      renderStage();
+    }
+    analyseBtn.disabled = false;
+  }
+
+  inputEl.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') analyse();
+  });
+
+  const el = h('div', { class: 'stack' },
+    h('div', { class: 'card stack-s' },
+      h('div', { class: 'kicker' }, 'REVIEW A GAME'),
+      h('p', { class: 'tiny muted' }, 'Paste a chess.com game link, or paste the moves (PGN or "1. e4 c5 2. Nf3 ..."). Pick the side you played. The coach looks at every move you made and says where you went wrong and what was better.'),
+      inputEl,
+      h('div', { class: 'field' }, h('label', {}, 'I played'), colorSel),
+      h('div', { class: 'row' }, analyseBtn),
+      errorEl
+    ),
+    resultHost
+  );
+
+  return {
+    el,
+    cleanup() {
+      destroyed = true;
+      generation++;
+      board.drag = null;
+    }
+  };
+}

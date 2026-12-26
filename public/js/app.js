@@ -5,6 +5,7 @@ import todayView from './views/today.js';
 import tacticsView from './views/tactics.js';
 import openingsView from './views/openings.js';
 import playView from './views/play.js';
+import reviewView from './views/review.js';
 import clockView from './views/clock.js';
 import planView from './views/plan.js';
 import progressView from './views/progress.js';
@@ -14,9 +15,10 @@ const NAV = [
   { id: 'tactics', label: 'Tactics', kicker: '02' },
   { id: 'openings', label: 'Openings', kicker: '03' },
   { id: 'play', label: 'Play bot', kicker: '04' },
-  { id: 'clock', label: 'Clock', kicker: '05' },
-  { id: 'plan', label: 'Plan', kicker: '06' },
-  { id: 'progress', label: 'Progress', kicker: '07' }
+  { id: 'review', label: 'Review', kicker: '05' },
+  { id: 'clock', label: 'Clock', kicker: '06' },
+  { id: 'plan', label: 'Plan', kicker: '07' },
+  { id: 'progress', label: 'Progress', kicker: '08' }
 ];
 
 const VIEWS = {
@@ -24,6 +26,7 @@ const VIEWS = {
   tactics: tacticsView,
   openings: openingsView,
   play: playView,
+  review: reviewView,
   clock: clockView,
   plan: planView,
   progress: progressView

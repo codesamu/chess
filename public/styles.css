@@ -497,3 +497,51 @@ code, .mono, .num { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ── game review ───────────────────────────────────────────── */
+.review-input {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.review-input:focus { outline: none; border-color: var(--red); }
+.review-input::placeholder { color: var(--dim); }
+.moves .mv .mv-mark { font-weight: 800; margin-left: 1px; }
+.moves .mv .mv-mark.inaccuracy { color: #F7C045; }
+.moves .mv .mv-mark.mistake { color: #E58F2A; }
+.moves .mv .mv-mark.blunder { color: #CA3431; }
+.moves .mv.cur .mv-mark { color: #000; }
+.verdict-counts { display: flex; flex-wrap: wrap; gap: 6px; }
+.verdict-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid var(--line);
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.moment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moment:hover { border-color: var(--ink); }
+.moment.cur { border-color: var(--red); }
+.moment .m-move { font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
+.moment .m-tip { color: var(--muted); font-size: 13px; }

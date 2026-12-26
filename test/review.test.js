@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { decodeTcn, parseChessComUrl } from '../public/js/chess/tcn.js';
+import { parseMoves } from '../public/js/chess/pgn.js';
+import { startingPosition, findMoveByUci, applyMove, toSan } from '../public/js/chess/engine.js';
+
+test('chess.com links: analysis/game/live and daily', () => {
+  assert.deepEqual(parseChessComUrl('https://www.chess.com/analysis/game/live/190815427786/analysis'), { format: 'live', id: '190815427786' });
+  assert.deepEqual(parseChessComUrl('https://chess.com/game/daily/123456'), { format: 'daily', id: '123456' });
+  assert.deepEqual(parseChessComUrl('https://www.chess.com/analysis/game/live/190815427786/analysis?tab=review'), { format: 'live', id: '190815427786' });
+  assert.equal(parseChessComUrl('https://example.com/game/live/123'), null);
+  assert.equal(parseChessComUrl('1. e4 c5'), null);
+});
+
+test('TCN decode: ordinary moves, castling, promotion', () => {
+  assert.deepEqual(decodeTcn('mC0K'), ['e2e4', 'e7e5']);
+  assert.deepEqual(decodeTcn('lB!T'), ['d2d4', 'g8f6']);
+  assert.deepEqual(decodeTcn('eg'), ['e1g1']); // O-O
+  assert.deepEqual(decodeTcn('ec'), ['e1c1']); // O-O-O
+  assert.deepEqual(decodeTcn('W~'), ['a7a8q']); // a7-a8=Q
+  assert.throws(() => decodeTcn('abc'), /Bad chess.com move list/);
+});
+
+test('parseMoves: numbered SAN, bare SAN and UCI', () => {
+  const a = parseMoves('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6');
+  assert.equal(a.error, null);
+  assert.deepEqual(a.moves.map((m) => m.uci), ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6']);
+  assert.deepEqual(a.moves.map((m) => m.san), ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6']);
+  assert.equal(a.moves[0].color, 'w');
+  assert.equal(a.moves[1].color, 'b');
+  assert.equal(a.moves[2].num, 2);
+  assert.match(a.moves[0].fenBefore, /^rnbqkbnr\/pppppppp\/8\/8\/8\/8\/PPPPPPPP\/RNBQKBNR w/);
+
+  const b = parseMoves('d4 Nf6 c4 e6');
+  assert.equal(b.error, null);
+  assert.deepEqual(b.moves.map((m) => m.san), ['d4', 'Nf6', 'c4', 'e6']);
+
+  const c = parseMoves('e2e4 c7c5 g1f3');
+  assert.equal(c.error, null);
+  assert.deepEqual(c.moves.map((m) => m.san), ['e4', 'c5', 'Nf3']);
+});
+
+test('parseMoves: PGN with headers, comments, variations, NAGs and result', () => {
+  const pgn = [
+    '[Event "Test"]',
+    '[White "A"]',
+    '[Black "B"]',
+    '[Result "0-1"]',
+    '',
+    '1. f3 {a weak move} e5 2. g4 (2. e4 Nf6 3. e5) 2... Qh4# 0-1'
+  ].join('\n');
+  const r = parseMoves(pgn);
+  assert.equal(r.error, null);
+  assert.deepEqual(r.moves.map((m) => m.san), ['f3', 'e5', 'g4', 'Qh4#']);
+  assert.equal(r.moves.length, 4);
+});
+
+test('parseMoves: castling written with zeros and check suffixes', () => {
+  const r = parseMoves('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. 0-0 Nf6 5. d3 O-O');
+  assert.equal(r.error, null);
+  assert.equal(r.moves[6].san, 'O-O');
+  assert.equal(r.moves[7].san, 'Nf6');
+  assert.equal(r.moves[8].san, 'd3');
+  assert.equal(r.moves[9].san, 'O-O');
+});
+
+test('parseMoves: an illegal move stops with a clear error and keeps the moves before it', () => {
+  const r = parseMoves('1. e4 e5 2. Nf6');
+  assert.equal(r.moves.length, 2);
+  assert.match(r.error, /move 3 \("Nf6"\).*not a legal move/);
+});
+
+test('parseMoves: no moves gives a helpful error', () => {
+  const r = parseMoves('hello there');
+  assert.equal(r.moves.length, 0);
+  assert.match(r.error, /Could not read move 1/);
+  const empty = parseMoves('   ');
+  assert.equal(empty.moves.length, 0);
+  assert.match(empty.error, /No moves found/);
+});
+
+test('parseMoves: every move is legal when replayed (SAN kept in step with the engine)', () => {
+  const r = parseMoves('1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3');
+  assert.equal(r.error, null);
+  const s = startingPosition();
+  for (const m of r.moves) {
+    const mv = findMoveByUci(s, m.uci);
+    assert.ok(mv, `${m.uci} should be legal`);
+    assert.equal(toSan(s, mv), m.san);
+    applyMove(s, mv);
+  }
+});

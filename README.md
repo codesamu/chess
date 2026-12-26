@@ -37,6 +37,7 @@ still needs the server, since that is where your data lives).
 | Tactics | Interactive puzzle trainer, 12 puzzles across 7 themes (mates, back-rank, fork, pin, skewer, smothered mate, deflection). Missed puzzles return in 10 minutes, solved ones move to review |
 | Openings | Two courses with setup, core ideas, annotated lines (step-through viewer, keyboard arrows) and a drill mode that replays the line from memory. **London System** for White: 4 lines. **Caro-Kann Defence** for Black: 3 lines (Classical 3...dxe4 4...Bf5, Advance 3.e5, Exchange 3.exd5) — read and drill with Black, board flipped. Plus 4 other openings as one-card summaries (Italian, Queen's Gambit, Sicilian, Ruy Lopez) |
 | Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Drag pieces onto a dot or click-to-move (chess.com style), promotion picker, take-back, hint, flip, resign. After each of your moves the coach says Best move / Excellent / Good / Inaccuracy / Mistake / Blunder and names the better move when there was one |
+| Review | Paste a chess.com game link (`…/analysis/game/live/<id>/analysis`) or a PGN / move list, pick the side you played, and the coach checks every move you made. Shows verdict counts, a "where it went wrong" list of inaccuracies, mistakes and blunders with the better move, a step-through board with the verdict per move, and a "show better move" highlight |
 | Clock | Chess clock for a real board: presets 1+0 to 30+0, custom minutes + increment, tap-to-switch, increment, flag detection, pause, keyboard (Space, P, R) |
 | Plan | The 500 → 1200 study plan in 4 phases with tickable checklist, weekly routine, rules, free resources |
 | Progress | Totals, 5-week activity grid, puzzle accuracy and per-theme bars, recent bot games, JSON backup |
@@ -58,6 +59,12 @@ from the position before your move, finds the best move and the move you played,
 the loss in centipawns: Best move (played the top move), Excellent (< 20), Good (< 50),
 Inaccuracy (< 100), Mistake (< 250), Blunder (≥ 250). It gives a tip when a better move
 existed (`Better was Nf3.`) or a mate was missed (`You had a forced mate: ...`).
+
+The Review view runs the same reviewer over a whole game for your side. A chess.com link is
+fetched by `POST /api/review/fetch`: the server reads chess.com's callback JSON and decodes its
+TCN move list (`public/js/chess/tcn.js`); PGN / SAN / UCI text is parsed by
+`public/js/chess/pgn.js` (headers, comments, variations and NAGs skipped, illegal move stops
+with a clear error).
 
 ## Data
 
@@ -86,8 +93,8 @@ npm test
 ```
 
 Engine perft (start position, kiwipete, en passant/promotion), SAN/apply/undo, bot mate-in-1
-and legality, content validation, and the pure progress rules (Elo, puzzle schedule, streak,
-queue, summary).
+and legality, coach verdicts, TCN decoding and PGN/SAN parsing, content validation, and the
+pure progress rules (Elo, puzzle schedule, streak, queue, summary).
 
 ## Notes and limits
 

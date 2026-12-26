@@ -5,6 +5,7 @@ import {
   eloNext, puzzleRating, schedulePuzzle, summarize, addActivity, pickPuzzleQueue, dayKey
 } from './progress.js';
 import { LEVELS, levelById } from '../public/js/chess/bot.js';
+import { decodeTcn, parseChessComUrl } from '../public/js/chess/tcn.js';
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
@@ -286,6 +287,54 @@ const routes = [
       today: dayKey(t),
       games,
       themeStats
+    });
+  }],
+
+  // Fetch a finished chess.com live/daily game by its link (the page itself is behind
+  // Cloudflare; the callback JSON is not) and decode its TCN move list to UCI moves.
+  ['POST', /^\/api\/review\/fetch$/, async ({ res, body }) => {
+    const ref = parseChessComUrl(body.url);
+    if (!ref) throw fail(400, 'That does not look like a chess.com game link.');
+    let r;
+    try {
+      r = await fetch(`https://www.chess.com/callback/${ref.format}/game/${ref.id}`, {
+        headers: {
+          accept: 'application/json',
+          'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+        },
+        signal: AbortSignal.timeout(12000)
+      });
+    } catch {
+      throw fail(502, 'Could not reach chess.com. Check the link, or paste the moves instead.');
+    }
+    if (r.status === 404) throw fail(404, 'Chess.com has no game with that id.');
+    if (!r.ok) throw fail(502, `Chess.com answered ${r.status}. Paste the moves instead.`);
+    let j;
+    try {
+      j = await r.json();
+    } catch {
+      throw fail(502, 'Chess.com sent something unexpected. Paste the moves instead.');
+    }
+    const g = j && j.game;
+    if (!g || typeof g.moveList !== 'string') throw fail(502, 'Chess.com did not return a move list for that game.');
+    let moves;
+    try {
+      moves = decodeTcn(g.moveList);
+    } catch {
+      throw fail(502, 'Could not read the moves of that chess.com game.');
+    }
+    const h = g.pgnHeaders || {};
+    send(res, 200, {
+      id: ref.id,
+      format: ref.format,
+      moves,
+      white: h.White || '',
+      black: h.Black || '',
+      result: h.Result || '',
+      date: h.Date || '',
+      termination: h.Termination || '',
+      eco: h.ECO || '',
+      plyCount: g.plyCount || moves.length
     });
   }],
 
