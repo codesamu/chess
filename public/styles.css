@@ -374,6 +374,27 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .sq.dark .cf, .sq.dark .cr { color: #EBECD0; }
 .sq .cf { right: 3px; bottom: 2px; }
 .sq .cr { left: 3px; top: 2px; }
+/* Review verdict badge: a coloured circle in the top-right corner of the square,
+   like chess.com. Sizes follow the board width through container query units. */
+.sq-badge {
+  position: absolute; top: 1.5%; right: 1.5%;
+  width: 36%; aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  z-index: 2; pointer-events: none;
+  font-family: "Helvetica Neue", Arial, ui-sans-serif, sans-serif;
+  font-weight: 900; line-height: 1;
+  font-size: 2.9cqw;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.sq-badge.wide { font-size: 2.05cqw; letter-spacing: -0.1em; }
+.sq-badge.brilliant { background: #1BACA6; color: #FFFFFF; }
+.sq-badge.best { background: #81B64C; color: #FFFFFF; }
+.sq-badge.excellent { background: #81B64C; color: #FFFFFF; }
+.sq-badge.good { background: #95BB4A; color: #14210A; }
+.sq-badge.inaccuracy { background: #F7C045; color: #2A1D00; }
+.sq-badge.mistake { background: #E58F2A; color: #2A1500; }
+.sq-badge.blunder { background: #CA3431; color: #FFFFFF; }
 .board.bad { animation: shake 0.22s linear; }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
@@ -413,6 +434,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 }
 .coach[hidden] { display: none; }
 .coach.best, .coach.excellent { border-left-color: #81B64C; }
+.coach.brilliant { border-left-color: #1BACA6; }
 .coach.good { border-left-color: #A0C25A; }
 .coach.inaccuracy { border-left-color: #F7C045; }
 .coach.mistake { border-left-color: #E58F2A; }
@@ -422,6 +444,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
   letter-spacing: 0.09em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
   background: var(--muted); color: var(--bg);
 }
+.coach-badge.brilliant { background: #1BACA6; color: #FFFFFF; }
 .coach-badge.best, .coach-badge.excellent { background: #81B64C; color: #06210E; }
 .coach-badge.good { background: #A0C25A; color: #14210A; }
 .coach-badge.inaccuracy { background: #F7C045; color: #2A1D00; }
@@ -576,6 +599,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .review-input:focus { outline: none; border-color: var(--accent); }
 .review-input::placeholder { color: var(--dim); }
 .moves .mv .mv-mark { font-weight: 800; margin-left: 1px; }
+.moves .mv .mv-mark.brilliant { color: #4FD1CB; }
 .moves .mv .mv-mark.inaccuracy { color: #E2B349; }
 .moves .mv .mv-mark.mistake { color: #E58F2A; }
 .moves .mv .mv-mark.blunder { color: #E5675C; }

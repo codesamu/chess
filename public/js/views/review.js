@@ -7,12 +7,18 @@ import { parseChessComUrl } from '../chess/tcn.js';
 import { getReview } from '../chess/bot-client.js';
 import { evalText } from '../chess/coach.js';
 
-const VERDICT_ORDER = ['best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'];
+const VERDICT_ORDER = ['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'];
 const VERDICT_LABEL = {
-  best: 'Best move', excellent: 'Excellent', good: 'Good',
+  brilliant: 'Brilliant', best: 'Best move', excellent: 'Excellent', good: 'Good',
   inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder'
 };
-const MARKS = { inaccuracy: '?!', mistake: '?', blunder: '??' };
+// Board badge glyph per verdict (chess.com style): a coloured circle on the corner of
+// the destination square, next to the piece.
+const BADGE_TEXT = {
+  brilliant: '!!', best: '\u2605', excellent: '\u2713', good: '\u2713',
+  inaccuracy: '?!', mistake: '?', blunder: '??'
+};
+const MARKS = { brilliant: '!!', inaccuracy: '?!', mistake: '?', blunder: '??' };
 const KEY_SHOWN = new Set(['inaccuracy', 'mistake', 'blunder']);
 
 const moveNumber = (ply) => (ply % 2 === 0 ? `${ply / 2 + 1}.` : `${Math.floor(ply / 2) + 1}...`);
@@ -119,15 +125,26 @@ export default async function reviewView(ctx) {
     let st = game.states[c];
     let last = c > 0 ? game.moveObjs[c - 1] : null;
     let hint = null;
+    let badge = null;
+    const rev = c > 0 ? game.revs[c - 1] : null;
+    if (rev) {
+      const id = rev.verdict.id;
+      badge = {
+        sq: game.moveObjs[c - 1].to,
+        type: id,
+        text: BADGE_TEXT[id],
+        label: VERDICT_LABEL[id] || rev.verdict.label
+      };
+    }
     if (showBest && c > 0) {
-      const rev = game.revs[c - 1];
       if (rev && !rev.isBest) {
         st = game.states[c - 1];
         last = c > 1 ? game.moveObjs[c - 2] : null;
         hint = findMoveByUci(st, rev.best.uci);
+        badge = hint ? { sq: hint.to, type: 'best', text: BADGE_TEXT.best, label: 'Better move' } : null;
       }
     }
-    board.setState(st, { lastMove: last, hint, interactive: false });
+    board.setState(st, { lastMove: last, hint, badge, interactive: false });
   }
 
   function renderNote() {

@@ -26,6 +26,7 @@ export class Board {
     this.targets = [];
     this.lastMove = null;
     this.hint = null;
+    this.badge = null; // { sq, type, text, label } — verdict mark on a square (review)
     this.interactive = true;
     this.promo = null;
     this.drag = null;
@@ -53,7 +54,7 @@ export class Board {
     this.render();
   }
 
-  // extra: { lastMove, hint: move, interactive, checkSq }
+  // extra: { lastMove, hint: move, badge: {sq, type, text, label}, interactive }
   setState(state, extra = {}) {
     const changed = this.state !== state;
     this.state = state;
@@ -63,6 +64,7 @@ export class Board {
     }
     if (extra.lastMove !== undefined) this.lastMove = extra.lastMove;
     if (extra.hint !== undefined) this.hint = extra.hint;
+    if (extra.badge !== undefined) this.badge = extra.badge;
     if (extra.interactive !== undefined) this.interactive = extra.interactive;
     this.render();
   }
@@ -248,11 +250,16 @@ export class Board {
       const name = squareName(sq);
       if (row === 7) kids.push(h('span', { class: 'cf' }, name[0]));
       if (col === 0) kids.push(h('span', { class: 'cr' }, name[1]));
+      const b = this.badge;
+      if (b && b.sq === sq) {
+        kids.push(h('span', { class: `sq-badge ${b.type}${String(b.text).length > 1 ? ' wide' : ''}` }, b.text));
+      }
+      const label = piece ? `${pieceColor(piece) === 'w' ? 'White' : 'Black'} piece on ${name}` : `Square ${name}`;
       const btn = h('button', {
         type: 'button',
         class: classes.join(' '),
         dataset: { sq: String(sq) },
-        'aria-label': piece ? `${pieceColor(piece) === 'w' ? 'White' : 'Black'} piece on ${name}` : `Square ${name}`
+        'aria-label': b && b.sq === sq && b.label ? `${label}, ${b.label}` : label
       }, ...kids);
       frag.append(btn);
     });

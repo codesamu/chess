@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFen, findMoveByUci } from '../public/js/chess/engine.js';
-import { verdictFor, reviewPosition, evalText } from '../public/js/chess/coach.js';
+import { readFileSync } from 'node:fs';
+import { parseFen, findMoveByUci, applyMove, cloneState } from '../public/js/chess/engine.js';
+import { verdictFor, reviewPosition, evalText, isSacrifice } from '../public/js/chess/coach.js';
 
 // Back-rank mate: White Kg1, Ra1. Black Kg8, pawns f7 g7 h7. Ra8# is mate in 1.
 const MATE_FEN = '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1';
@@ -64,6 +65,36 @@ test('letting the rook hang is a blunder and names a better move', () => {
   assert.match(rev.tip, /^Better was /);
   assert.notEqual(rev.best.uci, 'e1f1');
   assert.ok(rev.evalAfter < 0, `evalAfter ${rev.evalAfter} should be losing for White`);
+});
+
+test('a move that hangs the queen is a sacrifice, a quiet move is not', () => {
+  // White Qh5xg6 takes a pawn, but f7 or h7 recaptures the queen.
+  const state = parseFen('4k3/5p1p/6p1/7Q/8/8/8/4K3 w - - 0 1');
+  assert.equal(isSacrifice(state, findMoveByUci(state, 'h5g6')), true);
+  assert.equal(isSacrifice(state, findMoveByUci(state, 'h5h4')), false);
+});
+
+test('the Opera Game queen sacrifice on move 16 is Brilliant', () => {
+  // Morphy: 16.Qb8+!! Nxb8 17.Rd8# — the queen is given up and it is still mate.
+  const lib = JSON.parse(readFileSync(new URL('../content/library.json', import.meta.url), 'utf8'));
+  const game = lib.games.find((g) => g.id === 'opera-game');
+  assert.ok(game);
+  let state = parseFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+  for (const u of game.moves.slice(0, 30)) {
+    applyMove(state, findMoveByUci(state, u));
+    state = cloneState(state);
+  }
+  assert.equal(game.moves[30], 'b3b8');
+  const move = findMoveByUci(state, 'b3b8');
+  assert.ok(move);
+  const rev = reviewPosition(state, move, { depth: 3 });
+  assert.ok(rev);
+  assert.equal(rev.depth, 4, 'the sacrifice gets one deeper search');
+  assert.equal(rev.san, 'Qb8+');
+  assert.equal(rev.isBest, true);
+  assert.equal(rev.verdict.id, 'brilliant');
+  assert.equal(rev.verdict.label, 'Brilliant');
+  assert.ok(rev.evalAfter > 90000, `evalAfter ${rev.evalAfter} should be a forced mate`);
 });
 
 test('a move that is not legal in the position returns null', () => {
