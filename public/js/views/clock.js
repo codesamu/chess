@@ -96,7 +96,7 @@ export default function clockView() {
     const tag = h('span', { class: 'clock-tag' });
     const time = h('div', { class: 'clock-time' }, fmt(baseMs));
     const foot = h('div', { class: 'clock-foot' });
-    const el = h('button', { type: 'button', class: 'clock-face', onclick: () => press(color) },
+    const el = h('button', { type: 'button', class: `clock-face ${color === 'w' ? 'white' : 'black'}`, onclick: () => press(color) },
       h('div', { class: 'clock-name' },
         h('span', { class: 'clock-name-text' }, color === 'w' ? 'White' : 'Black'),
         tag
@@ -114,7 +114,7 @@ export default function clockView() {
     const f = faces[color];
     const show = flagged === color ? 0 : remaining(color);
     const isActive = (running || !fresh()) && active === color && !flagged;
-    const cls = `clock-face${isActive ? ' active' : ''}${show < LOW_MS && show > 0 && !flagged ? ' low' : ''}${flagged === color ? ' flagged' : ''}`;
+    const cls = `clock-face ${color === 'w' ? 'white' : 'black'}${isActive ? ' active' : ''}${show < LOW_MS && show > 0 && !flagged ? ' low' : ''}${flagged === color ? ' flagged' : ''}`;
     if (f.el.className !== cls) f.el.className = cls;
     const t = fmt(show);
     if (f.lastTime !== t) {
@@ -162,9 +162,8 @@ export default function clockView() {
 
   function loop() {
     if (!running) return;
-    const now = Date.now();
-    const elapsed = now - lastStamp;
-    if (elapsed > 200) lastStamp = now - 200;
+    // Time is always read from Date.now(), never counted in ticks, so a slow or
+    // throttled timer (phone in low power mode) still counts down correctly.
     const left = remaining(active);
     if (left <= 0) {
       settle();
@@ -287,11 +286,26 @@ export default function clockView() {
     }
   }
   window.addEventListener('keydown', onKey);
+  // Catch up at once when the tab or phone screen wakes up again.
+  function onVisible() {
+    if (!document.hidden && running) loop();
+  }
+  document.addEventListener('visibilitychange', onVisible);
+
+  function close() {
+    if (history.length > 1) history.back();
+    else location.hash = '#/today';
+  }
 
   renderPresets();
   paint();
 
   const el = h('div', { class: 'clock-stage' },
+    h('div', { class: 'clock-top' },
+      h('span', { class: 'kicker' }, 'Clock'),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: close },
+        h('span', { html: icon('back', 14) }), 'Back')
+    ),
     h('div', { class: 'clock-setup' },
       presetsEl,
       h('div', { class: 'clock-custom' },
@@ -313,6 +327,7 @@ export default function clockView() {
     cleanup() {
       stopTicker();
       window.removeEventListener('keydown', onKey);
+      document.removeEventListener('visibilitychange', onVisible);
     }
   };
 }

@@ -19,7 +19,7 @@ async function request(method, path, payload) {
     throw e;
   }
   if (res.status === 401) {
-    onUnauthorized?.();
+    if (onUnauthorized) onUnauthorized();
     throw new Error('unauthorized');
   }
   const data = await res.json().catch(() => ({}));

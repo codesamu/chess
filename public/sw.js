@@ -1,4 +1,4 @@
-const CACHE = 'chess-v13';
+const CACHE = 'chess-v14';
 
 const ASSETS = [
   '/',
@@ -77,7 +77,7 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith(
     caches.match(req).then((hit) => {
-      const network = fetch(req)
+      const fromNetwork = fetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -85,8 +85,11 @@ self.addEventListener('fetch', (e) => {
           }
           return res;
         })
-        .catch(() => hit);
-      return isFresh(url) ? network || hit : hit || network;
+        .catch(() => null);
+      if (isFresh(url)) {
+        return fromNetwork.then((res) => res || hit || caches.match('/index.html'));
+      }
+      return hit || fromNetwork.then((res) => res || Response.error());
     })
   );
 });

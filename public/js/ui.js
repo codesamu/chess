@@ -67,7 +67,7 @@ export function toast(message, ms = 2600) {
 export function errorBox(err) {
   return h('div', { class: 'card red' },
     h('h2', {}, 'Something broke'),
-    h('p', { class: 'muted' }, err?.message || String(err))
+    h('p', { class: 'muted' }, err && err.message ? err.message : String(err))
   );
 }
 

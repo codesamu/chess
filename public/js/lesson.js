@@ -91,7 +91,7 @@ export function readerView({
   function noteText() {
     if (cursor === 0) return intro || 'Press Forward or click a move to step through. The note for each move appears here.';
     const uci = moves[cursor - 1];
-    return notes?.[uci] || 'The game continues.';
+    return (notes && notes[uci]) || 'The game continues.';
   }
 
   function render() {
