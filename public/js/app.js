@@ -70,6 +70,7 @@ async function reload() {
 }
 
 function setActive(id) {
+  document.body.classList.toggle('route-clock', id === 'clock');
   document.querySelectorAll('.nav-item').forEach((a) => a.classList.toggle('active', a.dataset.nav === id));
   const item = NAV_ITEMS.find((n) => n.id === id) || NAV_ITEMS[0];
   const t = document.getElementById('view-title');
@@ -165,6 +166,7 @@ async function boot() {
   try {
     const me = await api.get('/api/me');
     if (!me.authed) {
+      document.body.classList.remove('route-clock');
       document.getElementById('app').replaceChildren(authView({ hasPassword: me.hasPassword, onDone: enterApp }));
       return;
     }
