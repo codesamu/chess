@@ -57,17 +57,29 @@ export async function getBotMove(fen, level) {
   return chooseMove(parseFen(fen), { level });
 }
 
-// Top moves for the side to move in fen, best first (sandbox). Let the worker
-// fail over to a synchronous search on the main thread.
-export async function getTopMoves(fen, depth = 3, limit = 3) {
-  const data = await askWorker({ task: 'sandbox', fen, depth, limit });
+// Top moves for the side to move in fen, best first (sandbox). `engine: 'old'`
+// runs the frozen original engine at depth 3; the default is the improved
+// iterative-deepening search (up to maxDepth under timeMs). Falls back to a
+// synchronous search on the main thread.
+export async function getTopMoves(fen, opts = {}) {
+  const legacy = opts.engine === 'old';
+  const limit = Number(opts.limit) || 3;
+  const maxDepth = Number(opts.maxDepth) || 5;
+  const depth = Number(opts.depth) || (legacy ? 3 : maxDepth);
+  const timeMs = Number(opts.timeMs) || 1500;
+  const data = await askWorker({ task: 'sandbox', fen, engine: legacy ? 'old' : 'new', depth: legacy ? depth : maxDepth, maxDepth, timeMs, limit });
   if (data && Array.isArray(data.top)) return data.top;
-  const [{ analyseMoves }, { parseFen, toSan, uciOf }] = await Promise.all([
-    import('./bot.js'),
-    import('./engine.js')
-  ]);
+  const [{ parseFen, toSan, uciOf }] = await Promise.all([import('./engine.js')]);
   const state = parseFen(fen);
-  return analyseMoves(state, depth).slice(0, limit).map((s) => ({
+  let scored;
+  if (legacy) {
+    const { analyseMoves } = await import('./bot-legacy.js');
+    scored = analyseMoves(state, depth);
+  } else {
+    const { analyseTopMoves } = await import('./bot.js');
+    scored = analyseTopMoves(state, { maxDepth, timeMs, limit });
+  }
+  return scored.slice(0, limit).map((s) => ({
     uci: uciOf(s.move), san: toSan(state, s.move), score: s.score
   }));
 }

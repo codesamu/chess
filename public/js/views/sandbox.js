@@ -12,7 +12,9 @@ import { evalText } from '../chess/coach.js';
 import { playerBar, evalBar } from '../material.js';
 import { playSfx, soundFor } from '../sound.js';
 
-const DEPTH = 3;
+const MAX_DEPTH = 5;
+const TIME_MS = 2000;
+const OLD_DEPTH = 3;
 const TOP_N = 3;
 const RANK_LABEL = ['Best', '2nd', '3rd'];
 const RANK_CLASS = ['best', 'excellent', 'good'];
@@ -23,6 +25,7 @@ export default async function sandboxView() {
   let history = []; // [{ san, color }]
   let lastMove = null;
   let top = null; // null = engine thinking, [] = no legal moves
+  let engine = 'new'; // 'new' = improved search, 'old' = frozen depth-3 engine
   let analysisGen = 0;
   let destroyed = false;
 
@@ -37,6 +40,13 @@ export default async function sandboxView() {
   const statusEl = h('div', { class: 'note-box' });
   const topHost = h('div', { class: 'stack-s' });
   const movesEl = h('div', { class: 'moves' });
+
+  const engineSel = h('select', { class: 'select' },
+    h('option', { value: 'new' }, 'Improved — deeper search'),
+    h('option', { value: 'old' }, 'Old — fixed depth 3')
+  );
+  const engineNote = h('p', { class: 'tiny muted' }, 'Improved engine: looks deeper and sees mates at the end of the line.');
+  engineSel.addEventListener('change', engineChanged);
 
   const resetBtn = h('button', { class: 'btn small ghost', type: 'button', onclick: reset },
     h('span', { html: icon('refresh', 14) }), 'Reset');
@@ -127,13 +137,27 @@ export default async function sandboxView() {
     renderAnalysis();
     let res = null;
     try {
-      res = await getTopMoves(toFen(state), DEPTH, TOP_N);
+      res = await getTopMoves(toFen(state), {
+        engine,
+        depth: engine === 'old' ? OLD_DEPTH : MAX_DEPTH,
+        maxDepth: MAX_DEPTH,
+        timeMs: TIME_MS,
+        limit: TOP_N
+      });
     } catch {
       res = null;
     }
     if (destroyed || gen !== analysisGen) return;
     top = Array.isArray(res) ? res : [];
     renderAnalysis();
+  }
+
+  function engineChanged() {
+    engine = engineSel.value === 'old' ? 'old' : 'new';
+    engineNote.textContent = engine === 'old'
+      ? 'Old engine: fixed depth 3. It cannot see a mate that lands on its last move.'
+      : 'Improved engine: looks deeper and sees mates at the end of the line.';
+    analyse();
   }
 
   // Apply a move made by the user. Moving a piece of the side not to move
@@ -202,6 +226,8 @@ export default async function sandboxView() {
         h('div', { class: 'card stack-s' },
           h('div', { class: 'kicker' }, 'SANDBOX'),
           h('p', { class: 'tiny muted' }, 'Move any piece, White or Black, to build the position you want. The engine looks at the position and shows the best three moves for the side to move. Tap a move to play it.'),
+          h('div', { class: 'field' }, h('label', {}, 'Engine'), engineSel),
+          engineNote,
           statusEl,
           topHost
         ),

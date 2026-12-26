@@ -89,7 +89,7 @@ test('the Opera Game queen sacrifice on move 16 is Brilliant', () => {
   assert.ok(move);
   const rev = reviewPosition(state, move, { depth: 3 });
   assert.ok(rev);
-  assert.equal(rev.depth, 4, 'the sacrifice gets one deeper search');
+  assert.equal(rev.depth, 3, 'the mate is already seen at depth 3');
   assert.equal(rev.san, 'Qb8+');
   assert.equal(rev.isBest, true);
   assert.equal(rev.verdict.id, 'brilliant');

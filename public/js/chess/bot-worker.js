@@ -1,5 +1,6 @@
 import { parseFen, toFen, findMoveByUci, toSan, uciOf } from './engine.js';
-import { chooseMove, analyseMoves } from './bot.js';
+import { chooseMove, analyseTopMoves } from './bot.js';
+import { analyseMoves as analyseMovesLegacy } from './bot-legacy.js';
 import { reviewPosition } from './coach.js';
 
 self.onmessage = (e) => {
@@ -14,7 +15,14 @@ self.onmessage = (e) => {
     }
     if (task === 'sandbox') {
       const limit = Number(e.data.limit) || 3;
-      const scored = analyseMoves(state, depth || 3);
+      const legacy = e.data.engine === 'old';
+      const scored = legacy
+        ? analyseMovesLegacy(state, depth || 3)
+        : analyseTopMoves(state, {
+            maxDepth: Number(e.data.maxDepth) || depth || 5,
+            timeMs: Number(e.data.timeMs) || 1500,
+            limit
+          });
       const top = scored.slice(0, limit).map((s) => ({
         uci: uciOf(s.move), san: toSan(state, s.move), score: s.score
       }));

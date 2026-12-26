@@ -164,16 +164,41 @@ function orderMoves(moves) {
   return moves;
 }
 
+// Quiescence: search captures until the position is quiet. It must also see
+// the end of the game at the horizon: with no legal moves it is mate or
+// stalemate, and in check every legal evasion is searched (stand-pat does not
+// exist in check). Without this a mate in 2 at depth 3 was invisible: the
+// mating move landed on a depth-0 leaf that scored the static evaluation.
 function quiesce(state, alpha, beta, ctx, ply) {
   if (ctx.nodes++ % 512 === 0 && Date.now() > ctx.deadline) {
     ctx.aborted = true;
     return 0;
   }
+  if (ply > 24) return evalForSide(state);
+  const us = state.turn;
+  const checked = inCheck(state, us);
+  const moves = legalMoves(state);
+  if (moves.length === 0) return checked ? -(MATE - ply) : 0;
+
+  if (checked) {
+    let best = -INF;
+    for (const m of orderMoves(moves)) {
+      const u = applyMove(state, m);
+      const score = -quiesce(state, -beta, -alpha, ctx, ply + 1);
+      undoMove(state, u);
+      if (ctx.aborted) return 0;
+      if (score > best) best = score;
+      if (score > alpha) alpha = score;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+
   const stand = evalForSide(state);
   if (stand >= beta) return beta;
   if (stand > alpha) alpha = stand;
 
-  const caps = orderMoves(legalMoves(state).filter((m) => m.captured || m.promo));
+  const caps = orderMoves(moves.filter((m) => m.captured || m.promo));
   for (const m of caps) {
     const u = applyMove(state, m);
     const score = -quiesce(state, -beta, -alpha, ctx, ply + 1);
@@ -291,4 +316,33 @@ export function analyseMoves(state, depth = 3) {
   }
   scored.sort((a, b) => b.score - a.score);
   return scored;
+}
+
+// Top moves for the sandbox: iterative deepening under a time cap. Every root
+// move gets a full-window score at each depth (so the shown evals are exact),
+// moves are ordered by the previous depth's scores, and the deepest finished
+// iteration wins. A forced mate ends the search as soon as it is found, since
+// the first iteration that sees a mate has found the shortest one.
+export function analyseTopMoves(state, { maxDepth = 5, timeMs = 1500, limit = 3 } = {}) {
+  const root = legalMoves(state);
+  if (!root.length) return [];
+  const ctx = { deadline: Date.now() + timeMs, nodes: 0, aborted: false };
+  let scored = orderMoves(root).map((move) => ({ move, score: -INF }));
+  for (let d = 1; d <= maxDepth; d++) {
+    if (d > 1) scored.sort((a, b) => b.score - a.score);
+    const next = [];
+    for (const item of scored) {
+      const u = applyMove(state, item.move);
+      const score = -negamax(state, d - 1, -INF, INF, 1, ctx);
+      undoMove(state, u);
+      if (ctx.aborted) break;
+      next.push({ move: item.move, score });
+    }
+    if (ctx.aborted) break;
+    next.sort((a, b) => b.score - a.score);
+    scored = next;
+    if (scored[0].score >= MATE - 1000) break;
+    if (Date.now() > ctx.deadline) break;
+  }
+  return scored.slice(0, limit);
 }

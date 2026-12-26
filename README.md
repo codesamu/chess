@@ -51,10 +51,13 @@ promotion), legal-move filtering, SAN and UCI, checkmate/stalemate/draw detectio
 and runs in the browser, in a Web Worker and under `node:test`.
 
 `public/js/chess/bot.js` is the opponent: negamax with alpha-beta pruning, quiescence search
-for captures, MVV-LVA move ordering, iterative deepening under a time cap, and a material +
-piece-square evaluation with bishop-pair and pawn-structure terms. Weak levels add score
-noise and a blunder chance; every level still takes a mate in 1. It runs in a Web Worker so
-the page never freezes.
+for captures (and every evasion when in check, so checkmate on the last ply is seen), MVV-LVA
+move ordering, iterative deepening under a time cap, and a material + piece-square evaluation
+with bishop-pair and pawn-structure terms. Weak levels add score noise and a blunder chance;
+every level still takes a mate in 1. It runs in a Web Worker so the page never freezes. The
+Sandbox searches its top three moves with iterative deepening up to depth 5 under a 2 s cap;
+an `Engine` select there can switch to the frozen original depth-3 engine
+(`public/js/chess/bot-legacy.js`) to compare.
 
 `public/js/chess/coach.js` is the move reviewer. It runs a fixed-depth, full-window search
 from the position before your move, finds the best move and the move you played, and scores

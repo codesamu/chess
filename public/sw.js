@@ -1,4 +1,4 @@
-const CACHE = 'chess-v22';
+const CACHE = 'chess-v23';
 
 const ASSETS = [
   '/',
@@ -35,6 +35,7 @@ const ASSETS = [
   '/js/lesson.js',
   '/js/chess/engine.js',
   '/js/chess/bot.js',
+  '/js/chess/bot-legacy.js',
   '/js/chess/bot-worker.js',
   '/js/chess/bot-client.js',
   '/js/chess/coach.js',
