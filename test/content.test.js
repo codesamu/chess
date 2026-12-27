@@ -11,6 +11,7 @@ const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'co
 const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
 const openings = read('openings.json');
 const library = read('library.json');
+const traps = read('traps.json');
 const tactics = read('tactics.json');
 const plan = read('plan.json');
 
@@ -92,6 +93,41 @@ test('library: opening and counter guides replay legally with notes on every mov
       for (const key of Object.keys(line.notes)) assert.ok(line.moves.includes(key), `${line.id}: note for ${key} has no move`);
       assert.ok(line.ideas.length >= 2, `${line.id}: needs ideas`);
     }
+  }
+});
+
+test('traps: every trap replays legally with notes on every move and unique ids', () => {
+  assert.ok(traps.traps.length >= 3, 'at least three opening traps');
+  const ids = new Set();
+  for (const g of [...library.openings, ...library.counters]) ids.add(g.id);
+  for (const guide of traps.traps) {
+    assert.ok(!ids.has(guide.id), `duplicate guide id ${guide.id}`);
+    ids.add(guide.id);
+    assert.ok(guide.name && guide.side && guide.summary && guide.why, `${guide.id}: needs name, side, summary and why`);
+    assert.ok((guide.coreIdeas || []).length >= 2, `${guide.id}: needs core ideas`);
+    assert.ok(guide.lines.length >= 1, `${guide.id}: needs a line`);
+    for (const line of guide.lines) {
+      assert.ok(!ids.has(line.id), `duplicate line id ${line.id}`);
+      ids.add(line.id);
+      const s = startingPosition();
+      line.moves.forEach((uci, i) => {
+        const m = findMoveByUci(s, uci);
+        assert.ok(m, `${line.id}: move ${i + 1} (${uci}) is illegal`);
+        assert.equal(pieceColor(m.piece), i % 2 === 0 ? 'w' : 'b', `${line.id}: ${uci} is not the right side to move`);
+        applyMove(s, m);
+      });
+      const missing = line.moves.filter((uci) => !line.notes[uci]);
+      assert.equal(missing.length, 0, `${line.id}: ${missing.length} moves with no note`);
+      for (const key of Object.keys(line.notes)) assert.ok(line.moves.includes(key), `${line.id}: note for ${key} has no move`);
+      assert.ok(line.ideas.length >= 2, `${line.id}: needs ideas`);
+    }
+  }
+  for (const id of ['tr-legals-mate', 'tr-scholars-nc6', 'tr-scholars-bc5', 'tr-shilling-mate']) {
+    const line = traps.traps.flatMap((g) => g.lines).find((l) => l.id === id);
+    const s = startingPosition();
+    for (const uci of line.moves) applyMove(s, findMoveByUci(s, uci));
+    const end = gameStatus(s);
+    assert.equal(end.reason, 'checkmate', `${id}: should end in checkmate`);
   }
 });
 

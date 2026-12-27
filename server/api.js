@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import content, { COURSES, openingGuides, counterGuides, allGuides, findLine, findPuzzle, planItemIds } from './content.js';
+import content, { COURSES, openingGuides, counterGuides, trapGuides, allGuides, findLine, findPuzzle, planItemIds } from './content.js';
 import { hasPassword, setPassword, verifyPassword, sessionCookie, clearCookie, isAuthed } from './auth.js';
 import {
   eloNext, puzzleRating, schedulePuzzle, summarize, addActivity, pickPuzzleQueue, dayKey
@@ -147,6 +147,7 @@ const routes = [
     send(res, 200, {
       openings: openingGuides().map(withGuide),
       counters: counterGuides().map(withGuide),
+      traps: trapGuides().map(withGuide),
       games: (content.library.games || []).map((g) => ({ ...g, studied: Boolean(learn[g.id]) })),
       others: content.openings.others,
       progress: { read: Object.keys(learn).length }

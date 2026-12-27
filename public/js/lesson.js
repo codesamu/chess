@@ -56,6 +56,7 @@ export function allLibraryLines(data) {
   const out = [];
   for (const guide of data.openings || []) for (const line of guide.lines || []) out.push({ line, guide, base: 'openings' });
   for (const guide of data.counters || []) for (const line of guide.lines || []) out.push({ line, guide, base: 'counters' });
+  for (const guide of data.traps || []) for (const line of guide.lines || []) out.push({ line, guide, base: 'traps' });
   return out;
 }
 
@@ -369,7 +370,8 @@ export function drillView(ctx, { line, backHref, backLabel }) {
 // ── guide article page (opening or counter) ─────────────────────
 export function guidePage(ctx, { data, guide, base, kind }) {
   const isCounter = kind === 'counter';
-  const backLabel = isCounter ? 'All counters' : 'All openings';
+  const isTrap = kind === 'trap';
+  const backLabel = isCounter ? 'All counters' : isTrap ? 'All traps' : 'All openings';
   const lines = guide.lines || [];
   const readBtn = h('button', {
     class: `btn small ${guide.read ? 'ghost' : 'primary'}`,
@@ -423,7 +425,7 @@ export function guidePage(ctx, { data, guide, base, kind }) {
     ),
     h('div', { class: 'stack-s' },
       h('div', { class: 'row' },
-        h('span', { class: 'tag accent' }, `${guide.side}${isCounter ? ' · counter' : ''}`),
+        h('span', { class: 'tag accent' }, `${guide.side}${isCounter ? ' · counter' : isTrap ? ' · trap' : ''}`),
         guide.tag ? h('span', { class: 'tag' }, guide.tag) : null
       ),
       h('h2', {}, guide.name),

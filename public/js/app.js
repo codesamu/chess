@@ -5,6 +5,7 @@ import authView from './views/auth.js';
 import todayView from './views/today.js';
 import openingsView from './views/openings.js';
 import countersView from './views/counters.js';
+import trapsView from './views/traps.js';
 import gamesView from './views/games.js';
 import playView from './views/play.js';
 import reviewView from './views/review.js';
@@ -21,6 +22,7 @@ const NAV = [
       { id: 'today', label: 'Home', icon: 'home', sub: 'Openings, counters and real games.' },
       { id: 'openings', label: 'Openings', icon: 'book', sub: 'Read the modern main lines.' },
       { id: 'counters', label: 'Counters', icon: 'shield', sub: 'How to meet the openings you face.' },
+      { id: 'traps', label: 'Traps', icon: 'target', sub: 'Opening traps to learn and drill.' },
       { id: 'games', label: 'Real games', icon: 'games', sub: 'Annotated games and the plans behind them.' }
     ]
   },
@@ -48,6 +50,7 @@ const VIEWS = {
   today: todayView,
   openings: openingsView,
   counters: countersView,
+  traps: trapsView,
   games: gamesView,
   play: playView,
   review: reviewView,

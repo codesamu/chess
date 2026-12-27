@@ -145,7 +145,8 @@ export function summarize(db, content, now) {
   const guideIds = new Set([
     ...openingKeys.map((k) => content.openings[k].id || k),
     ...(lib.openings || []).map((g) => g.id),
-    ...(lib.counters || []).map((g) => g.id)
+    ...(lib.counters || []).map((g) => g.id),
+    ...((content.traps && content.traps.traps) || []).map((g) => g.id)
   ]);
   const learn = db.learn || {};
   const library = {

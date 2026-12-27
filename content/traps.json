@@ -1,0 +1,383 @@
+{
+  "traps": [
+    {
+      "id": "trap-legals-mate",
+      "name": "Legal's Mate",
+      "side": "White",
+      "tag": "1.e4 e5 · Italian",
+      "summary": "A pin looks strong until the pinned knight has a bigger threat. In Legal's Mate, White ignores the bishop pinning the f3 knight, hits f7 with Bxf7+, drags the king to e7 and finishes with Nd5#. It works against any Black player who grabs the queen on d1 instead of stopping the attack.",
+      "why": "It teaches two habits that save games: check what the pinned piece is attacking, and open lines against a king that has not castled. The pattern (bishop and knight around f7) comes up in hundreds of club games.",
+      "coreIdeas": [
+        "A pin only holds while the pinned piece is worth more than the attack it is ignoring. Here White gives up the queen for a forced mate.",
+        "Bxf7+ works because the knight on e5 protects the bishop. Always count the defenders of f7 before you play it.",
+        "After Ke7 the king is stuck in the middle. Nd5# mates because the bishop on f7 covers d5/e6/e8 and the knight on d5 covers d7/f6.",
+        "If Black plays ...Be6 instead of ...Bxd1, Black is only a pawn down. The trick is only good because Black takes the bait."
+      ],
+      "lines": [
+        {
+          "id": "tr-legals-mate",
+          "name": "The classic mate — 1.e4 e5 2.Nf3 d6 3.Bc4 Bg4",
+          "level": 1,
+          "whiteMoves": true,
+          "moves": [
+            "e2e4",
+            "e7e5",
+            "g1f3",
+            "d7d6",
+            "f1c4",
+            "c8g4",
+            "b1c3",
+            "g7g6",
+            "f3e5",
+            "g4d1",
+            "c4f7",
+            "e8e7",
+            "c3d5"
+          ],
+          "notes": {
+            "e2e4": "Open with the king's pawn and take the centre.",
+            "e7e5": "Black answers in the centre.",
+            "g1f3": "Develop and attack e5.",
+            "d7d6": "Black defends e5 with the pawn — the Philidor setup and the start of the trap.",
+            "f1c4": "The Italian bishop aims at f7, the weakest square in Black's camp.",
+            "c8g4": "Black pins the f3 knight to the queen. It looks active, but it leaves f7 short of defenders.",
+            "b1c3": "White develops a second knight and ignores the pin.",
+            "g7g6": "Black prepares ...Bg7, but this weakens the dark squares around the king.",
+            "f3e5": "The point: White ignores the attack on the queen and attacks f7 with the knight.",
+            "g4d1": "Black grabs the queen. 5...Be6 was the safe move, giving up only a pawn.",
+            "c4f7": "Check! The bishop takes f7, protected by the knight on e5. Black cannot take it with the king.",
+            "e8e7": "The king is forced to e7 and walks into the mating net.",
+            "c3d5": "Knight to d5 is checkmate. The bishop covers d6, e6 and e8; the knight covers d7 and f6; Black's own pieces block the rest."
+          },
+          "ideas": [
+            "Bxf7+ only works when f7 is protected by a white piece and the black king cannot capture on f7.",
+            "When the enemy king stays on e7 with the queen still on d8, look for Nd5# or a discovered check.",
+            "If Black plays ...Be6 instead of grabbing the queen, you are simply a pawn ahead — still good."
+          ]
+        }
+      ],
+      "gameIds": [
+        "legals-mate"
+      ]
+    },
+    {
+      "id": "trap-alien-gambit",
+      "name": "Alien Gambit",
+      "side": "White",
+      "tag": "1.e4 c6 · vs Caro-Kann",
+      "summary": "White sacrifices a knight on f7 to drag the black king out of its castled shelter. After 5.Ng5 h6 6.Nxf7 Kxf7 7.Nf3, the second knight heads for e5 with check. Black has to defend carefully; one natural move loses a piece or the queen.",
+      "why": "It is a fun, sharp weapon against the Caro-Kann and a perfect lesson in attacking a king that cannot castle. You learn to look for forks with check (Ne5+) and pins along the c4-f7 diagonal.",
+      "coreIdeas": [
+        "The knight on f7 is a sacrifice for one pawn. You pay material to remove Black's castling rights and open lines for your pieces.",
+        "7.Nf3 threatens Ne5+, which checks the king on f7 and attacks g4, f7 and d7. Black must be careful where the pieces go.",
+        "If the black bishop lands on g4, 8.Ne5+ is a fork: it checks the king and attacks the bishop on g4 at the same time.",
+        "If Black plays ...Qxd5 in the centre, 9.Bc4 pins the queen to the king along the c4-f7 diagonal. When the queen takes the bishop, 10.Ne5+ wins it back and then the knight captures the queen on c4."
+      ],
+      "lines": [
+        {
+          "id": "tr-alien-bg4",
+          "name": "Fork the king and bishop — 7...Bg4? 8.Ne5+",
+          "level": 2,
+          "whiteMoves": true,
+          "moves": [
+            "e2e4",
+            "c7c6",
+            "d2d4",
+            "d7d5",
+            "b1c3",
+            "d5e4",
+            "c3e4",
+            "g8f6",
+            "e4g5",
+            "h7h6",
+            "g5f7",
+            "e8f7",
+            "g1f3",
+            "c8g4",
+            "f3e5",
+            "f7e8",
+            "e5g4"
+          ],
+          "notes": {
+            "e2e4": "King's pawn in the centre.",
+            "c7c6": "Black plays the Caro-Kann.",
+            "d2d4": "Build the two-pawn centre.",
+            "d7d5": "Black challenges e4.",
+            "b1c3": "Develop and defend e4 with a piece.",
+            "d5e4": "Black trades on e4.",
+            "c3e4": "Recapture with the knight, active in the centre.",
+            "g8f6": "Black attacks the knight on e4.",
+            "e4g5": "The Alien Gambit move: the knight jumps to g5 and eyes f7.",
+            "h7h6": "Black kicks the knight — the most natural reply, and the one the gambit wants.",
+            "g5f7": "The sacrifice: a knight for the f7 pawn. Black's king must take or lose the rook on h8.",
+            "e8f7": "Black takes. The king can no longer castle.",
+            "g1f3": "The second knight heads for e5 to check the exposed king.",
+            "c8g4": "Black develops with a pin on the f3 knight. This looks active but walks into a fork.",
+            "f3e5": "Check and a fork: the knight attacks the king on f7 and the bishop on g4 at once.",
+            "f7e8": "The king steps back to e8. Taking the knight is not possible and moving the bishop loses it for nothing.",
+            "e5g4": "The knight takes the bishop. White has won the piece back and Black's king is stuck in the centre without castling rights."
+          },
+          "ideas": [
+            "After 6.Nxf7 Kxf7, the knight on f3 aims for e5+. Every check buys time for your pieces.",
+            "A bishop on g4 is on the same square the knight wants to capture: 8.Ne5+ forks king and bishop.",
+            "If Black plays 8...Kg8 instead, 9.Bc4+ hits the king along the a2-g8 diagonal, then Nxg4 wins the bishop."
+          ]
+        },
+        {
+          "id": "tr-alien-queen",
+          "name": "Pin the queen — 7...c5 8.d5 Qxd5? 9.Bc4",
+          "level": 3,
+          "whiteMoves": true,
+          "moves": [
+            "e2e4",
+            "c7c6",
+            "d2d4",
+            "d7d5",
+            "b1c3",
+            "d5e4",
+            "c3e4",
+            "g8f6",
+            "e4g5",
+            "h7h6",
+            "g5f7",
+            "e8f7",
+            "g1f3",
+            "c6c5",
+            "d4d5",
+            "d8d5",
+            "f1c4",
+            "d5c4",
+            "f3e5",
+            "f7g8",
+            "e5c4"
+          ],
+          "notes": {
+            "e2e4": "King's pawn.",
+            "c7c6": "Caro-Kann.",
+            "d2d4": "Centre.",
+            "d7d5": "Black challenges e4.",
+            "b1c3": "Develop and defend e4.",
+            "d5e4": "Black trades.",
+            "c3e4": "Recapture in the centre.",
+            "g8f6": "Black attacks the knight.",
+            "e4g5": "The Alien Gambit: the knight eyes f7.",
+            "h7h6": "Black kicks the knight.",
+            "g5f7": "The sacrifice: a knight for the f7 pawn.",
+            "e8f7": "The king takes and loses castling rights.",
+            "g1f3": "The other knight heads for e5+.",
+            "c6c5": "Black hits the centre right away — the best try against the gambit.",
+            "d4d5": "Push the pawn past the attack. It looks loose, but the black king is still on f7.",
+            "d8d5": "Black grabs the pawn with the queen. This is the mistake: the queen lands on the c4-f7 diagonal with the king on f7.",
+            "f1c4": "The pin! The bishop on c4 attacks the queen on d5, which cannot leave the diagonal because the king is behind it on f7.",
+            "d5c4": "The queen takes the bishop — the only way to keep the queen alive for one move.",
+            "f3e5": "Check and fork: the knight checks the king on f7 and attacks the queen on c4.",
+            "f7g8": "The king must move out of check.",
+            "e5c4": "The knight takes the queen. White traded a knight and a bishop for the queen and has a winning game."
+          },
+          "ideas": [
+            "Queens and kings on the same diagonal are a target: Bc4 pins when the king is on f7.",
+            "When a pinned queen takes the bishop, look for a check that also attacks the queen (Ne5+).",
+            "Black's correct defence is 7...Bf5 or 7...e6, not grabbing the loose d5 pawn."
+          ]
+        }
+      ],
+      "gameIds": []
+    },
+    {
+      "id": "trap-fried-liver",
+      "name": "Fried Liver Attack",
+      "side": "White",
+      "tag": "1.e4 e5 · Two Knights",
+      "summary": "After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5, Black must be careful: both f7 and d5 are under attack. If Black plays the natural 4...d5 5.exd5 Nxd5, White gives up a knight on f7 and drags the king out to e6 with Qf3+.",
+      "why": "It is the sharpest reply to the Two Knights Defence. Even if you do not play it every game, the pattern (Ng5 hitting f7, Nxf7, Qf3+) teaches how to attack a king in the centre.",
+      "coreIdeas": [
+        "4.Ng5 attacks f7 with the knight and the bishop. Black's 4...d5 is a counter-attack and a blunder.",
+        "6.Nxf7 is a sacrifice: White gives a knight for a pawn to force 6...Kxf7 and bring the queen to f3 with check.",
+        "After 7...Ke6 the king walks into the open. 8.Nc3 develops with gain of time and keeps the attack going.",
+        "Black's solid line is 4...d5 5.exd5 Na5, giving the pawn back instead of 5...Nxd5."
+      ],
+      "lines": [
+        {
+          "id": "tr-fried-liver",
+          "name": "The sacrifice on f7 — 4...d5 5.exd5 Nxd5",
+          "level": 2,
+          "whiteMoves": true,
+          "moves": [
+            "e2e4",
+            "e7e5",
+            "g1f3",
+            "b8c6",
+            "f1c4",
+            "g8f6",
+            "f3g5",
+            "d7d5",
+            "e4d5",
+            "f6d5",
+            "g5f7",
+            "e8f7",
+            "d1f3",
+            "f7e6",
+            "b1c3"
+          ],
+          "notes": {
+            "e2e4": "King's pawn.",
+            "e7e5": "Black answers in the centre.",
+            "g1f3": "Develop and attack e5.",
+            "b8c6": "Defend e5 with a piece.",
+            "f1c4": "The Italian bishop aims at f7.",
+            "g8f6": "Black plays the Two Knights Defence and attacks e4.",
+            "f3g5": "The aggressive move: the knight and bishop both attack f7, and the knight also eyes d5.",
+            "d7d5": "Black counter-attacks in the centre — this is the mistake.",
+            "e4d5": "White takes the pawn and keeps the threat on f7.",
+            "f6d5": "Black recaptures, but now the f7 pawn is defended only by the king.",
+            "g5f7": "The sacrifice: Nxf7 attacks the queen and forces the king out.",
+            "e8f7": "The king must take the knight. It loses the right to castle.",
+            "d1f3": "Check along the f-file and the a8-h1 diagonal. The queen joins the attack with tempo.",
+            "f7e6": "The king has to step into the open on e6.",
+            "b1c3": "Develop with gain of time by attacking the knight on d5. White has a strong attack for the sacrificed knight."
+          },
+          "ideas": [
+            "4.Ng5 hits f7 twice. Black's best reply is 4...d5 5.exd5 Na5, giving the pawn back instead of 5...Nxd5.",
+            "The point of Nxf7 is the check Qf3+ that follows, dragging the king to e6.",
+            "After 7.Qf3+ Ke6, bring every piece into the attack with Nc3 or d4; do not stop to grab material."
+          ]
+        }
+      ],
+      "gameIds": []
+    },
+    {
+      "id": "trap-scholars-mate",
+      "name": "Scholar's Mate",
+      "side": "White",
+      "tag": "1.e4 e5 · Qh5 + Bc4",
+      "summary": "The queen on h5 and the bishop on c4 both attack f7. A beginner who defends e5 with ...Nf6 instead of hitting the queen or covering f7 loses on move 4. The trap is simple, but the attack on f7 is a real idea at every level.",
+      "why": "Every new player loses to this and every new player can win with it. Learn it so you never fall for it, and learn the defence (...Qe7, ...g6 or ...Nc6 with care) so you can punish it.",
+      "coreIdeas": [
+        "Qh5 and Bc4 aim at f7 together. The black king is the only defender of f7 at the start.",
+        "After 2...Nc6 3.Qh5, Black must stop Qxf7#. The moves ...g6 or ...Qe7 defend f7; the natural ...Nf6 does not.",
+        "Never play the queen out too early in a real game unless the opponent has already made the weakening move. A queen on h5 is a target for ...g6.",
+        "If Black plays ...g6, the queen goes back to f3 and you keep a lead in development."
+      ],
+      "lines": [
+        {
+          "id": "tr-scholars-nc6",
+          "name": "The trap after 2...Nc6 3.Qh5 Nf6?",
+          "level": 1,
+          "whiteMoves": true,
+          "moves": [
+            "e2e4",
+            "e7e5",
+            "f1c4",
+            "b8c6",
+            "d1h5",
+            "g8f6",
+            "h5f7"
+          ],
+          "notes": {
+            "e2e4": "Take the centre.",
+            "e7e5": "Black mirrors.",
+            "f1c4": "The bishop points at f7.",
+            "b8c6": "Black develops and defends e5.",
+            "d1h5": "The queen joins the attack on f7. White threatens Qxf7#.",
+            "g8f6": "Black attacks the queen but leaves f7 defended only by the king.",
+            "h5f7": "Queen takes f7: checkmate. The bishop on c4 protects the queen and covers e6 and d5."
+          },
+          "ideas": [
+            "Two pieces aiming at f7 beat one defending king.",
+            "Black's correct moves after 3.Qh5 are 3...g6 or 3...Qe7, stopping Qxf7#.",
+            "If your opponent plays 2.Bc4, watch f7 immediately and do not play ...Nf6 before you have defended it."
+          ]
+        },
+        {
+          "id": "tr-scholars-bc5",
+          "name": "The trap after 2...Bc5 3.Qh5 Nf6?",
+          "level": 1,
+          "whiteMoves": true,
+          "moves": [
+            "e2e4",
+            "e7e5",
+            "f1c4",
+            "f8c5",
+            "d1h5",
+            "g8f6",
+            "h5f7"
+          ],
+          "notes": {
+            "e2e4": "Take the centre.",
+            "e7e5": "Black mirrors.",
+            "f1c4": "The bishop aims at f7.",
+            "f8c5": "Black copies the bishop, but does not defend f7.",
+            "d1h5": "The queen attacks f7 again. Qxf7# is threatened.",
+            "g8f6": "Black attacks the queen but ignores the mate on f7.",
+            "h5f7": "Queen takes f7: checkmate. The bishop on c4 covers the queen and the escape squares d5 and e6."
+          },
+          "ideas": [
+            "Develop with a threat: Bc4 first, then Qh5 — the queen comes second, not first.",
+            "After 2...Bc5, 3.Qh5 is already dangerous: Black must play ...g6, ...Qe7 or ...Qf6."
+          ]
+        }
+      ],
+      "gameIds": []
+    },
+    {
+      "id": "trap-blackburne-shilling",
+      "name": "Blackburne Shilling Gambit",
+      "side": "Black",
+      "tag": "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nd4!",
+      "summary": "A trap for Black: after 3...Nd4 White is tempted to grab the e5 pawn. If White takes it, Black offers the g2 pawn with 5...Qxg2 and finishes with ...Qxe4+ and ...Nf3#. It is a cheap trick, but the mating pattern is worth knowing from both sides.",
+      "why": "Playing the attacker teaches you to look for queen checks and knight forks against a king that stays on e1. It also shows why grabbing pawns with the knight in the opening is risky.",
+      "coreIdeas": [
+        "3...Nd4 looks like a blunder because the knight attacks nothing. It sets a trap on the loose e5 pawn.",
+        "After 4.Nxe5 Qg5, Black attacks the knight and the g2 pawn. White's best is to give the pawn back and castle.",
+        "5...Qxg2 wins material but its real point is 6...Qxe4+, hitting the king on e1 and the rook on h1.",
+        "7.Be2 blocks the check, but 7...Nf3# mates: the knight attacks e1 and g1; the queen on e4 covers e2 and d3."
+      ],
+      "lines": [
+        {
+          "id": "tr-shilling-mate",
+          "name": "The mating net — 4.Nxe5? Qg5! 5.Nxf7?? Qxg2",
+          "level": 2,
+          "whiteMoves": false,
+          "moves": [
+            "e2e4",
+            "e7e5",
+            "g1f3",
+            "b8c6",
+            "f1c4",
+            "c6d4",
+            "f3e5",
+            "d8g5",
+            "e5f7",
+            "g5g2",
+            "h1f1",
+            "g2e4",
+            "c4e2",
+            "d4f3"
+          ],
+          "notes": {
+            "e2e4": "White takes the centre.",
+            "e7e5": "Black mirrors.",
+            "g1f3": "White attacks e5.",
+            "b8c6": "Black defends e5.",
+            "f1c4": "White's bishop aims at f7.",
+            "c6d4": "The Blackburne Shilling Gambit: the knight offers the e5 pawn as bait.",
+            "f3e5": "White grabs the pawn. 4.Nxd4 was the safe move.",
+            "d8g5": "The queen hits the knight on e5 and the g2 pawn at the same time.",
+            "e5f7": "White grabs more material, but Black's attack is faster.",
+            "g5g2": "The queen takes g2, checking and attacking the rook on h1.",
+            "h1f1": "White saves the rook by moving it to f1, blocking the check along the g-file.",
+            "g2e4": "Black takes the e4 pawn with check along the e-file, hitting the king on e1.",
+            "c4e2": "The bishop blocks the check on e2, protecting the king.",
+            "d4f3": "Knight to f3 is checkmate. The knight covers e1 and g1; the queen on e4 covers e2, d3 and g2."
+          },
+          "ideas": [
+            "When the enemy king stays on e1, queen checks along the e-file and a knight on f3 or d4 can make a mating net.",
+            "White's correct reply to 3...Nd4 is 4.Nxd4 exd4 and quick castling, not 4.Nxe5.",
+            "If your opponent plays 3...Nd4 as Black against you, do not grab the pawn: 4.Nxd4 and 4.O-O are safe."
+          ]
+        }
+      ],
+      "gameIds": []
+    }
+  ]
+}

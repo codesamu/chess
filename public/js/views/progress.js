@@ -32,7 +32,7 @@ function activityGrid(activity) {
 
 function guideRows(library) {
   const rows = [];
-  for (const g of [...library.openings, ...library.counters]) {
+  for (const g of [...library.openings, ...library.counters, ...(library.traps || [])]) {
     const lines = g.lines || [];
     const drilled = lines.filter((l) => l.progress && l.progress.completed).length;
     const p = g.read ? 100 : pct(drilled, Math.max(1, lines.length));

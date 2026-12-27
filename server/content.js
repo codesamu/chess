@@ -8,6 +8,7 @@ const read = (name) => JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, name), 
 const content = {
   openings: read('openings.json'),
   library: read('library.json'),
+  traps: read('traps.json'),
   tactics: read('tactics.json'),
   plan: read('plan.json')
 };
@@ -21,12 +22,14 @@ export const openingGuides = (op = content.openings, lib = content.library) => [
   ...(lib?.openings || [])
 ];
 export const counterGuides = (lib = content.library) => lib?.counters || [];
-export const allGuides = (op = content.openings, lib = content.library) => [
+export const trapGuides = (tr = content.traps) => tr?.traps || [];
+export const allGuides = (op = content.openings, lib = content.library, tr = content.traps) => [
   ...openingGuides(op, lib),
-  ...counterGuides(lib)
+  ...counterGuides(lib),
+  ...trapGuides(tr)
 ];
-export const allLines = (op = content.openings, lib = content.library) =>
-  allGuides(op, lib).flatMap((g) => g.lines || []);
+export const allLines = (op = content.openings, lib = content.library, tr = content.traps) =>
+  allGuides(op, lib, tr).flatMap((g) => g.lines || []);
 export const findLine = (id) => allLines().find((l) => l.id === id) || null;
 export const findPuzzle = (id) => content.tactics.puzzles.find((p) => p.id === id) || null;
 export const planItemIds = () => {

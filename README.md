@@ -37,6 +37,7 @@ still needs the server, since that is where your data lives).
 | Today | Home page: three entry cards (openings, counters, real games), your study counts, next three plan items |
 | Openings | Modern opening guides with setup, core ideas, annotated lines (step-through viewer, keyboard arrows) and a drill mode that replays the line from memory. **London System** and **Italian Game** and **Queen's Gambit** for White; **Caro-Kann Defence** and **Sicilian Defence** for Black. Plus quick one-card summaries for the French, Scandinavian and Ruy Lopez. Mark a guide as read |
 | Counters | How to meet the openings you face: counter the London System, Caro-Kann, Italian, Sicilian and Queen's Gambit. Each guide has a plan, annotated lines and a drill, plus links to real games |
+| Traps | Opening traps to learn and drill: Legal's Mate, the Alien Gambit (fork and queen-pin lines), Fried Liver Attack, Scholar's Mate and the Blackburne Shilling Gambit. Each trap has a guide, annotated lines and a drill |
 | Real games | Five annotated games: Morphy's Opera Game (1858), Legal's Mate (1750), Réti–Tartakower (1910), Deep Blue–Kasparov (1997, game 6) and Miles–Minasian (2001). Step through the board, read the note on each key move, mark the game as studied |
 | Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Drag pieces onto a dot or click-to-move (chess.com style), promotion picker, take-back, hint, flip, resign. After each of your moves the coach says Best move / Excellent / Good / Inaccuracy / Mistake / Blunder and names the better move when there was one |
 | Review | Paste a chess.com game link (`…/analysis/game/live/<id>/analysis`) or a PGN / move list, pick the side you played, and the coach checks every move you made. Shows verdict counts (Brilliant, Best, Excellent, Good, Inaccuracy, Mistake, Blunder), a "where it went wrong" list with the better move, a step-through board with a chess.com-style badge on the destination square for every verdict (teal `!!`, green `★`, green `✓`, yellow `?!`, orange `?`, red `??`), and a "show better move" highlight with a `★` on the better square |
@@ -86,6 +87,7 @@ Seed content is plain JSON in `content/` and can be edited freely (restart the s
 
 - `openings.json` — London System and Caro-Kann courses (UCI moves + a note per move) and quick other openings
 - `library.json` — modern opening guides, counter guides and annotated real games (all UCI moves + notes)
+- `traps.json` — opening traps (guide + annotated lines, all UCI moves + notes)
 - `tactics.json` — old puzzle data, kept for the progress API; no view shows puzzles now
 - `plan.json` — phases, checklist items, routine, rules, resources
 

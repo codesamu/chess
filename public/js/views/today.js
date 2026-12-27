@@ -13,10 +13,12 @@ export default async function todayView(ctx) {
 
   const today = b.today || { puzzles: 0, solved: 0, games: 0, wins: 0, drills: 0 };
   const counts = b.counts;
-  const guides = [...library.openings, ...library.counters];
+  const traps = library.traps || [];
+  const guides = [...library.openings, ...library.counters, ...traps];
   const guidesRead = guides.filter((g) => g.read).length;
   const openingsRead = library.openings.filter((g) => g.read).length;
   const countersRead = library.counters.filter((g) => g.read).length;
+  const trapsRead = traps.filter((g) => g.read).length;
   const gamesStudied = library.games.filter((g) => g.studied).length;
 
   const nextItems = [];
@@ -35,7 +37,7 @@ export default async function todayView(ctx) {
     h('div', { class: 'card feature stack-s' },
       h('div', { class: 'spread' },
         h('div', { class: 'kicker' }, kicker),
-        h('span', { class: 'feature-icon', html: icon(href === 'openings' ? 'book' : href === 'counters' ? 'shield' : 'games', 18) })
+        h('span', { class: 'feature-icon', html: icon(href === 'openings' ? 'book' : href === 'counters' ? 'shield' : href === 'traps' ? 'target' : 'games', 18) })
       ),
       h('h3', {}, title),
       h('div', { class: 'stat-num' }, big),
@@ -62,6 +64,9 @@ export default async function todayView(ctx) {
       featureCard('COUNTERS', 'How to counter', `${countersRead}/${library.counters.length}`, 'counter guides read',
         'Know what your opponent will try against your opening — and what to do about it.',
         'See the counters', 'counters'),
+      featureCard('TRAPS', 'Opening traps', `${trapsRead}/${traps.length}`, 'traps studied',
+        'Legal\'s Mate, the Alien Gambit, Fried Liver and more — learn them, drill them, and never fall for them.',
+        'Learn the traps', 'traps'),
       featureCard('REAL GAMES', 'Real games', `${gamesStudied}/${library.games.length}`, 'games studied',
         'Annotated games from 1750 to 2001, with the plans that repeat in your own games.',
         'Study the games', 'games')
