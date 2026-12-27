@@ -41,6 +41,7 @@ still needs the server, since that is where your data lives).
 | Real games | Ten annotated games: Morphy's Opera Game (1858), Legal's Mate (1750), Réti–Tartakower (1910), Deep Blue–Kasparov (1997, game 6), Miles–Minasian (2001), Polerio–Domenico (1610, Fried Liver), Witty Alien–Divya Deshmukh (2024, Alien Gambit), Ganguly–Madaminov (2023, Scholar's mate), Muhlok–Kostić (1912, Blackburne Shilling) and Tennison–NN (1891, Tennison Gambit). Step through the board, read the note on each key move, mark the game as studied |
 | Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Drag pieces onto a dot or click-to-move (chess.com style), promotion picker, take-back, hint, flip, resign. After each of your moves the coach says Best move / Excellent / Good / Inaccuracy / Mistake / Blunder and names the better move when there was one |
 | Review | Paste a chess.com game link (`…/analysis/game/live/<id>/analysis`) or a PGN / move list, pick the side you played, and the coach checks every move you made. Shows verdict counts (Brilliant, Best, Excellent, Good, Inaccuracy, Mistake, Blunder), a "where it went wrong" list with the better move, a step-through board with a chess.com-style badge on the destination square for every verdict (teal `!!`, green `★`, green `✓`, yellow `?!`, orange `?`, red `??`), and a "show better move" highlight with a `★` on the better square |
+| Scan moves | Upload a screenshot or photo of a typed move list (or paste/drop an image). OCR runs in your browser (Tesseract.js, vendored; the image never goes to the server), fills the editable Moves box and repairs common OCR slips (glued moves like `e4e5`, `0-0`, one-letter typos). Then **Review with Stockfish** checks every move with Stockfish 19 and shows the same verdicts, badges, eval bar, "where it went wrong" list and better-move tips as Review |
 | Clock | Mobile-first chess clock for a real board: two big tap zones stacked like a real clock (tap your highlighted clock after you move: your clock stops, gets the increment, opponent starts), presets 1+0 to 30+0, custom minutes + increment, flag detection, pause, keyboard (Space, P, R) |
 | Plan | The 500 → 1200 study plan in 4 phases with tickable checklist, weekly routine, rules, free resources |
 | Progress | Totals (streak, guides read, lines drilled, real games studied, bot games), 5-week activity grid, study-by-guide bars, recent bot games, JSON backup |
@@ -72,6 +73,17 @@ TCN move list (`public/js/chess/tcn.js`); PGN / SAN / UCI text is parsed by
 `public/js/chess/pgn.js` (headers, comments, variations and NAGs skipped, illegal move stops
 with a clear error).
 
+Scan moves (`public/js/views/scan.js`) adds OCR in the browser: Tesseract.js 5.1.1 with the
+English LSTM model is vendored in `public/vendor/tesseract/` (Apache-2.0, licences beside it;
+not precached by the service worker — about 6 MB downloads on first scan). The image is
+greyscaled, contrast-stretched, inverted when it has light text on a dark background and fed to
+the worker; `tidyOcrText()` and `parseMoves(text, { fuzzy: true })` then clean the text and
+repair typical OCR slips (a lost space such as `e4e5`, `0-0`, or a SAN token one edit away from
+exactly one legal move). The shared review stage checks the moves with Stockfish 19
+(`public/js/chess/sf-review.js`, MultiPV 4, 300 ms per position) and falls back to the JS coach
+if Stockfish cannot load. Handwriting is not read reliably; the text stays editable before the
+review starts.
+
 ## Data
 
 Everything lives in `./data` (git-ignored):
@@ -102,7 +114,8 @@ npm test
 ```
 
 Engine perft (start position, kiwipete, en passant/promotion), SAN/apply/undo, bot mate-in-1
-and legality, coach verdicts, TCN decoding and PGN/SAN parsing, content validation, and the
+and legality, coach verdicts, TCN decoding and PGN/SAN parsing (including OCR text repair),
+content validation, and the
 pure progress rules (Elo, puzzle schedule, streak, queue, summary). Content tests cover the
 modern opening/counter library and the real games.
 
@@ -117,6 +130,9 @@ modern opening/counter library and the real games.
   `/api/puzzles` routes and `content/tactics.json` still exist for the data and tests.
 - Passphrase rate limiting is in memory (8 failures / IP / 10 min). Put it behind the tunnel or
   a reverse proxy if you expose it.
+- Scan moves OCR is for typed moves (screenshots, PGN viewers, score sheets typed on a phone).
+  Handwriting is not read reliably. The first scan in a browser downloads the OCR engine and
+  English model (about 6 MB, cached afterwards); the image never leaves the device.
 - Design (since 2026-12-26, second pass): modern dark study app. Near-black `#0B0D11`, panel
   `#141821`, ink `#F1EFE7`, green accent `#8FC152`; Bricolage Grotesque headlines and Instrument
   Sans body, self-hosted woff2 (SIL OFL, latin subsets in `public/fonts/`). Grouped sidebar

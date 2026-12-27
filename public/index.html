@@ -101,9 +101,14 @@
         var r = e && e.reason;
         retryClean(r && r.message ? r.message : r);
       });
-      setTimeout(function () { retryClean('the app script did not run'); }, 6000);
+      // Only retry when nothing was rendered: a working app must never be
+      // reloaded mid-use (a long OCR or review would be lost).
+      setTimeout(function () {
+        var app = document.getElementById('app');
+        if (!app || !app.children.length) retryClean('the app script did not run');
+      }, 6000);
     })();
   </script>
-  <script type="module" src="/js/app.js?v=30" onerror="window.__bootFail('could not load app.js')"></script>
+  <script type="module" src="/js/app.js?v=31" onerror="window.__bootFail('could not load app.js')"></script>
 </body>
 </html>

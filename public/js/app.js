@@ -9,6 +9,7 @@ import trapsView from './views/traps.js';
 import gamesView from './views/games.js';
 import playView from './views/play.js';
 import reviewView from './views/review.js';
+import scanView from './views/scan.js';
 import sandboxView from './views/sandbox.js';
 import clockView from './views/clock.js';
 import planView from './views/plan.js';
@@ -31,6 +32,7 @@ const NAV = [
     items: [
       { id: 'play', label: 'Play the bot', icon: 'bot', sub: 'Practise against a built-in engine.' },
       { id: 'review', label: 'Review', icon: 'target', sub: 'Check your own games move by move.' },
+      { id: 'scan', label: 'Scan moves', icon: 'scan', sub: 'Upload an image of moves, OCR reads it, review with Stockfish.' },
       { id: 'sandbox', label: 'Sandbox', icon: 'sandbox', sub: 'Move any piece and see the best moves.' },
       { id: 'clock', label: 'Clock', icon: 'clock', sub: 'A big-button clock for a real board.' }
     ]
@@ -54,6 +56,7 @@ const VIEWS = {
   games: gamesView,
   play: playView,
   review: reviewView,
+  scan: scanView,
   sandbox: sandboxView,
   clock: clockView,
   plan: planView,

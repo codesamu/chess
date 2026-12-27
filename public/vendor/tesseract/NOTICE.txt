@@ -1,0 +1,6 @@
+Tesseract.js 5.1.1 (Apache-2.0) — browser OCR for the Scan moves view.
+- tesseract.esm.min.js, worker.min.js: tesseract.js 5.1.1
+- tesseract-core-simd-lstm.wasm.js: tesseract.js-core 5.1.1 (Tesseract 5 LSTM, WASM SIMD)
+- eng.traineddata.gz: tessdata_fast English model (tesseract-ocr/tessdata_fast)
+- LICENSE-tesseract.js, LICENSE-tesseract.js-core, LICENSE-tessdata hold the licenses.
+No file here is loaded until the user scans an image in Scan moves.

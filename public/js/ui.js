@@ -45,7 +45,8 @@ const ICONS = {
   flip: '<path d="M7 4L3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/>',
   shield: '<path d="M12 3l8 3.5V12c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6.5z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
   games: '<rect x="3" y="5" width="18" height="15" rx="0"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 14h.01M15 14h.01M9 17h6"/>',
-  sandbox: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>'
+  sandbox: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
+  scan: '<path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><rect x="8" y="8" width="8" height="8"/><path d="M8 13l2.5-2.5 2 2L14 11l2 2"/>'
 };
 
 export function icon(name, size = 18) {

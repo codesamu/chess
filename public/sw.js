@@ -1,4 +1,4 @@
-const CACHE = 'chess-v30';
+const CACHE = 'chess-v31';
 
 const ASSETS = [
   '/',
@@ -40,6 +40,7 @@ const ASSETS = [
   '/js/chess/bot-client.js',
   '/js/chess/coach.js',
   '/js/chess/stockfish.js',
+  '/js/chess/sf-review.js',
   '/vendor/stockfish/stockfish-19-lite-single.js',
   '/vendor/stockfish/stockfish-19-lite-single.wasm',
   '/js/chess/tcn.js',
@@ -52,6 +53,7 @@ const ASSETS = [
   '/js/views/games.js',
   '/js/views/play.js',
   '/js/views/review.js',
+  '/js/views/scan.js',
   '/js/views/sandbox.js',
   '/js/views/clock.js',
   '/js/views/plan.js',

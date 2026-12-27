@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeTcn, parseChessComUrl } from '../public/js/chess/tcn.js';
-import { parseMoves } from '../public/js/chess/pgn.js';
+import { parseMoves, tidyOcrText } from '../public/js/chess/pgn.js';
 import { startingPosition, findMoveByUci, applyMove, toSan } from '../public/js/chess/engine.js';
 
 test('chess.com links: analysis/game/live and daily', () => {
@@ -77,6 +77,32 @@ test('parseMoves: no moves gives a helpful error', () => {
   const empty = parseMoves('   ');
   assert.equal(empty.moves.length, 0);
   assert.match(empty.error, /No moves found/);
+});
+
+test('parseMoves fuzzy: repairs common OCR letter and digit swaps and skips labels', () => {
+  const r = parseMoves('Moves\n1. e4 d5 2,exdS 2... QxdS', { fuzzy: true });
+  assert.equal(r.error, null);
+  assert.deepEqual(r.moves.map((m) => m.san), ['e4', 'd5', 'exd5', 'Qxd5']);
+
+  // Glued tokens, a lost space between two moves, are cut into legal moves.
+  const glued = parseMoves('1.e4e5 2.Nf3Nc6 3.Bc4Bcd', { fuzzy: true });
+  assert.equal(glued.error, null);
+  assert.deepEqual(glued.moves.map((m) => m.san), ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5']);
+
+  // A SAN token that is one typo from two legal moves is not guessed.
+  const ambiguous = parseMoves('1. e4 eS', { fuzzy: true });
+  assert.equal(ambiguous.moves.length, 1);
+  assert.match(ambiguous.error, /move 2/);
+
+  // Without fuzzy mode the old, strict behaviour stays.
+  const strict = parseMoves('Moves\n1. e4 e5');
+  assert.equal(strict.moves.length, 0);
+  assert.match(strict.error, /Could not read move 1/);
+});
+
+test('tidyOcrText: strips comment marks, bars and curly dashes', () => {
+  const t = tidyOcrText('l. e4 e5 ; 2. Nf3 | Nc6\r\n  —  d4 0-0 _');
+  assert.equal(t, '1. e4 e5 2. Nf3 Nc6\n- d4 0-0');
 });
 
 test('parseMoves: every move is legal when replayed (SAN kept in step with the engine)', () => {

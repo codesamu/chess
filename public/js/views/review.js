@@ -5,6 +5,7 @@ import { startingPosition, cloneState, applyMove, findMoveByUci, toSan, uciOf } 
 import { parseMoves } from '../chess/pgn.js';
 import { parseChessComUrl } from '../chess/tcn.js';
 import { getReview } from '../chess/bot-client.js';
+import { getStockfishReview } from '../chess/sf-review.js';
 import { evalText } from '../chess/coach.js';
 import { playerBar, evalBar } from '../material.js';
 
@@ -40,7 +41,16 @@ function buildStates(plies) {
   return { states, moveObjs };
 }
 
-export default async function reviewView(ctx) {
+// opts.stockfish: check each move with Stockfish 19 instead of the JS coach.
+// opts.lead: a card to show before the move box (Scan moves puts its uploader
+// there) and opts.onReady({ setText, getText, analyse }) lets that card fill
+// the move box and start the review.
+export default async function reviewView(ctx, opts = {}) {
+  const sfMode = Boolean(opts && opts.stockfish);
+  const askReview = sfMode
+    ? (fen, uci) => getStockfishReview(fen, uci)
+    : (fen, uci) => getReview(fen, uci, 3);
+  let fallbackWarned = false;
   let generation = 0;
   let destroyed = false;
   let game = null; // { plies, states, moveObjs, revs, meta, warning, myColor, status, done, total }
@@ -55,12 +65,13 @@ export default async function reviewView(ctx) {
     spellcheck: 'false',
     autocomplete: 'off'
   });
+  if (opts && typeof opts.initialText === 'string') inputEl.value = opts.initialText;
   const colorSel = h('select', { class: 'select' },
     h('option', { value: 'w' }, 'White'),
     h('option', { value: 'b' }, 'Black')
   );
   const analyseBtn = h('button', { class: 'btn primary', type: 'button', onclick: analyse },
-    h('span', { html: icon('target', 15) }), 'Analyse game');
+    h('span', { html: icon('target', 15) }), sfMode ? 'Review with Stockfish' : 'Analyse game');
   const errorEl = h('div', { class: 'note-box', hidden: true });
   const boardWrap = h('div', { class: 'board-wrap' });
   const board = new Board(boardWrap, { orientation: 'w' });
@@ -373,7 +384,7 @@ export default async function reviewView(ctx) {
   async function analyse() {
     const text = inputEl.value.trim();
     if (!text) {
-      toast('Paste a chess.com link or the moves first.');
+      toast(sfMode ? 'Upload an image of moves, or type the moves first.' : 'Paste a chess.com link or the moves first.');
       return;
     }
     const gen = ++generation;
@@ -405,7 +416,7 @@ export default async function reviewView(ctx) {
       }
     }
 
-    const parsed = parseMoves(movesText);
+    const parsed = parseMoves(movesText, { fuzzy: sfMode });
     if (!parsed.moves.length) {
       analyseBtn.disabled = false;
       resultHost.replaceChildren();
@@ -462,11 +473,15 @@ export default async function reviewView(ctx) {
       if (gen !== generation || destroyed || game.plies !== parsed.moves) return;
       let rev = null;
       try {
-        rev = await getReview(game.plies[i].fenBefore, game.plies[i].uci, 3);
+        rev = await askReview(game.plies[i].fenBefore, game.plies[i].uci);
       } catch {
         rev = null;
       }
       if (gen !== generation || destroyed || game.plies !== parsed.moves) return;
+      if (sfMode && rev && rev.engine !== 'stockfish' && !fallbackWarned) {
+        fallbackWarned = true;
+        game.warning = [game.warning, 'Stockfish could not load in this browser. The built-in JavaScript engine checked the moves instead.'].filter(Boolean).join(' ');
+      }
       game.revs[i] = rev;
       game.done++;
       if (game.done >= game.total) game.status = 'done';
@@ -480,17 +495,30 @@ export default async function reviewView(ctx) {
   });
 
   const el = h('div', { class: 'stack' },
+    opts && opts.lead ? opts.lead : null,
     h('div', { class: 'card stack-s' },
-      h('div', { class: 'kicker' }, 'REVIEW A GAME'),
-      h('p', { class: 'tiny muted' }, 'Paste a chess.com game link, or paste the moves (PGN or "1. e4 c5 2. Nf3 ..."). Pick the side you played. The coach looks at every move, yours and the opponent\u2019s, and says where it went wrong and what was better.'),
+      h('div', { class: 'kicker' }, sfMode ? 'MOVES TO REVIEW' : 'REVIEW A GAME'),
+      h('p', { class: 'tiny muted' }, sfMode
+        ? 'Check the moves read from the image (or type them yourself). Pick the side you played, then Stockfish checks every move and says where it went wrong and what was better.'
+        : 'Paste a chess.com game link, or paste the moves (PGN or "1. e4 c5 2. Nf3 ..."). Pick the side you played. The coach looks at every move, yours and the opponent\u2019s, and says where it went wrong and what was better.'),
       inputEl,
       h('div', { class: 'field' }, h('label', {}, 'I played'), colorSel),
       h('div', { class: 'row' }, analyseBtn),
-      h('p', { class: 'tiny muted' }, 'Engine: the app\u2019s own JavaScript chess engine (bot.js \u2014 alpha-beta search with a piece-square evaluation) runs in a Web Worker at depth 3. It is not Stockfish and not an external service.'),
+      h('p', { class: 'tiny muted' }, sfMode
+        ? 'Engine: Stockfish 19 (WASM) in a Web Worker. It runs in your browser and each position takes about a third of a second.'
+        : 'Engine: the app\u2019s own JavaScript chess engine (bot.js \u2014 alpha-beta search with a piece-square evaluation) runs in a Web Worker at depth 3. It is not Stockfish and not an external service.'),
       errorEl
     ),
     resultHost
   );
+
+  if (opts && typeof opts.onReady === 'function') {
+    opts.onReady({
+      setText(text) { inputEl.value = text; },
+      getText() { return inputEl.value; },
+      analyse
+    });
+  }
 
   return {
     el,

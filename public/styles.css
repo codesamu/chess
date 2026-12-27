@@ -744,3 +744,25 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .moment.cur { border-color: var(--accent); border-left: 3px solid var(--accent); }
 .moment .m-move { font-family: var(--font-display); font-weight: 650; white-space: nowrap; }
 .moment .m-tip { color: var(--muted); font-size: 13.5px; }
+
+/* ── scan moves (OCR) ──────────────────────────────────────── */
+.scan-drop {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  background: var(--bg-2);
+  transition: border-color 0.13s ease, background 0.13s ease;
+}
+.scan-drop.over { border-color: var(--accent); background: rgba(143, 193, 82, 0.06); }
+.scan-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin: 12px auto 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.scan-status { min-height: 20px; }
+.scan-progress { height: 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; margin-bottom: 2px; }
+.scan-progress > span { display: block; height: 100%; width: 0%; background: var(--accent); transition: width 0.2s linear; }
