@@ -386,6 +386,113 @@
       "gameIds": [
         "muhlok-kostic"
       ]
+    },
+    {
+      "id": "trap-tennison-gambit",
+      "name": "Tennison Gambit",
+      "side": "White",
+      "tag": "1.Nf3 d5 2.e4 · ICBM",
+      "summary": "White offers the e-pawn on move two: 1.Nf3 d5 2.e4 dxe4 3.Ng5. The knight attacks the e4 pawn and eyes f7. If Black holds the pawn with ...Nf6 and then kicks the knight with ...h6, White gives a knight and a bishop for the black queen: 6.Nxf7! Kxf7 7.Bg6+! Kxg6 8.Qxd8. This trap is also called the ICBM Gambit.",
+      "why": "It is a sharp surprise against the Scandinavian Defence and a lesson in how an open d-file becomes a highway. The open d-file between the two queens is the real weapon; the sacrifice on f7 is only the way to clear it.",
+      "coreIdeas": [
+        "3.Ng5 attacks the pawn on e4 and also looks at f7. Black can give the pawn back at once with 3...e5 or defend it with 3...Nf6.",
+        "4.d3 opens the d-file for the white queen. After 4...exd3 5.Bxd3, the bishop stands on d3 and the queen on d1 looks at the black queen on d8.",
+        "If Black kicks the knight with 5...h6, 6.Nxf7! takes the pawn and attacks the queen on d8 and the rook on h8. After 6...Kxf7 the king no longer defends d8.",
+        "7.Bg6+! is the key: the bishop leaves the d-file with check. After 7...Kxg6, 8.Qxd8 wins the queen for a knight and a bishop."
+      ],
+      "lines": [
+        {
+          "id": "tr-tennison-icbm",
+          "name": "The ICBM trap — 5...h6? 6.Nxf7! Kxf7 7.Bg6+!",
+          "level": 1,
+          "whiteMoves": true,
+          "moves": [
+            "g1f3",
+            "d7d5",
+            "e2e4",
+            "d5e4",
+            "f3g5",
+            "g8f6",
+            "d2d3",
+            "e4d3",
+            "f1d3",
+            "h7h6",
+            "g5f7",
+            "e8f7",
+            "d3g6",
+            "f7g6",
+            "d1d8"
+          ],
+          "notes": {
+            "g1f3": "Start with the knight, not the pawn.",
+            "d7d5": "Black plays the Scandinavian move.",
+            "e2e4": "The Tennison Gambit: White offers the e-pawn to bring the knight to g5 fast.",
+            "d5e4": "Black accepts. This is the critical test.",
+            "f3g5": "The knight attacks the pawn on e4 and eyes f7.",
+            "g8f6": "Black defends the pawn and develops.",
+            "d2d3": "White hits the e4 pawn and opens the d-file.",
+            "e4d3": "Black takes the pawn again. 4...h6 or 4...e5 gives the pawn back.",
+            "f1d3": "The bishop recaptures and stands on the open d-file, between the two queens.",
+            "h7h6": "The mistake: Black kicks the knight. 5...Nc6 or 5...Nbd7 defends d8 first, and the trick does not work.",
+            "g5f7": "Nxf7! attacks the queen on d8 and the rook on h8 at the same time.",
+            "e8f7": "The king takes the knight. 6...Qd7 saves the queen but loses the rook on h8 to Nxh8.",
+            "d3g6": "Bg6+! The bishop leaves the d-file with check and opens the road to d8.",
+            "f7g6": "The king takes the bishop. 7...Kg8 or 7...Ke6 also loses the queen on d8.",
+            "d1d8": "Qxd8 wins the queen for a knight and a bishop. White is about three pawns up in material and winning. Bring the queen home next."
+          },
+          "ideas": [
+            "Open the d-file with d3 and Bxd3; the bishop on d3 supports the attack of the queen on d8.",
+            "When the black king takes on f7, the queen on d8 is loose: look for a check that clears the d-file, Bg6+.",
+            "Black must defend d8 with a knight first (5...Nc6 or 5...Nbd7). Chasing the knight on g5 with 5...h6 lets the trick work."
+          ]
+        },
+        {
+          "id": "tr-tennison-defence",
+          "name": "The safe defence — 5...Nc6 stops the trick",
+          "level": 2,
+          "whiteMoves": true,
+          "moves": [
+            "g1f3",
+            "d7d5",
+            "e2e4",
+            "d5e4",
+            "f3g5",
+            "g8f6",
+            "d2d3",
+            "e4d3",
+            "f1d3",
+            "b8c6",
+            "g5f3",
+            "e7e5",
+            "e1g1",
+            "f8e7"
+          ],
+          "notes": {
+            "g1f3": "Knight first.",
+            "d7d5": "Scandinavian Defence.",
+            "e2e4": "The gambit.",
+            "d5e4": "Black takes the pawn.",
+            "f3g5": "The knight hits e4 and looks at f7.",
+            "g8f6": "Black defends the pawn.",
+            "d2d3": "White hits the pawn and opens the d-file.",
+            "e4d3": "Black takes again.",
+            "f1d3": "Recapture with the bishop.",
+            "b8c6": "The right move: the knight defends d8, so Qxd8 can be met by Nxd8. The sacrifice on f7 now loses material.",
+            "g5f3": "White brings the knight home and castles next.",
+            "e7e5": "Black gives the pawn back to catch up in development.",
+            "e1g1": "White castles.",
+            "f8e7": "Black develops and will castle too. The game is about equal."
+          },
+          "ideas": [
+            "When a black knight reaches c6 or d7, the queen on d8 is defended and the f7 sacrifice wins nothing.",
+            "White still has a normal, playable game after 5...Nc6: give the pawn back with Nf3 and castle.",
+            "The trap works only when Black chases the knight first. 5...h6 walks into it."
+          ]
+        }
+      ],
+      "gameIds": [
+        "tennison-nn"
+      ]
     }
   ]
 }
