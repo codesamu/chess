@@ -106,6 +106,8 @@ test('traps: every trap replays legally with notes on every move and unique ids'
     assert.ok(guide.name && guide.side && guide.summary && guide.why, `${guide.id}: needs name, side, summary and why`);
     assert.ok((guide.coreIdeas || []).length >= 2, `${guide.id}: needs core ideas`);
     assert.ok(guide.lines.length >= 1, `${guide.id}: needs a line`);
+    const gameIds = new Set(library.games.map((g) => g.id));
+    for (const gid of guide.gameIds || []) assert.ok(gameIds.has(gid), `${guide.id}: game ${gid} does not exist`);
     for (const line of guide.lines) {
       assert.ok(!ids.has(line.id), `duplicate line id ${line.id}`);
       ids.add(line.id);
@@ -147,7 +149,7 @@ test('library: real games replay legally and carry notes and a lesson', () => {
     assert.ok(Object.keys(g.notes).length >= 6, `${g.id}: needs notes`);
     for (const key of Object.keys(g.notes)) assert.ok(g.moves.includes(key), `${g.id}: note for ${key} has no move`);
   }
-  for (const id of ['opera-game', 'legals-mate', 'reti-tartakower']) {
+  for (const id of ['opera-game', 'legals-mate', 'reti-tartakower', 'polerio-domenico', 'ganguly-madaminov', 'muhlok-kostic']) {
     const g = library.games.find((x) => x.id === id);
     const s = startingPosition();
     for (const uci of g.moves) applyMove(s, findMoveByUci(s, uci));

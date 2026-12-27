@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { h, icon } from '../ui.js';
-import { guidePage, readerView, drillView, allLibraryLines } from '../lesson.js';
+import { guidePage, readerView, drillView } from '../lesson.js?v=30';
 
 function trapCards(data) {
   return data.traps.map((guide) => {
@@ -45,7 +45,10 @@ export default async function trapsView(ctx) {
   }
 
   if ((mode === 'line' || mode === 'drill') && id) {
-    const found = allLibraryLines(data).find((x) => x.line.id === id);
+    // Look the trap line up here so the route works even if an older cached lesson.js is loaded.
+    const found = (data.traps || [])
+      .flatMap((g) => (g.lines || []).map((l) => ({ line: l, guide: g, base: 'traps' })))
+      .find((x) => x.line.id === id);
     if (!found) return h('div', { class: 'empty' }, 'That line does not exist.');
     const { line, guide, base } = found;
     if (mode === 'drill') {

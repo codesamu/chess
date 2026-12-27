@@ -48,7 +48,7 @@ function gamePage(ctx, data, game) {
     }
   });
 
-  const linked = [...data.openings, ...data.counters].find((g) => (g.gameIds || []).includes(game.id));
+  const linked = [...data.openings, ...data.counters, ...(data.traps || [])].find((g) => (g.gameIds || []).includes(game.id));
   const meta = `${game.white} vs ${game.black} \u00b7 ${game.event}, ${game.year} \u00b7 ${game.result} \u00b7 ${game.opening}`;
 
   return readerView({
@@ -64,7 +64,7 @@ function gamePage(ctx, data, game) {
     backLabel: 'All real games',
     actions: [
       linked
-        ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => { location.hash = `#/${linked.id.startsWith('counter-') ? 'counters' : 'openings'}/guide/${linked.id}`; } }, h('span', { html: icon('book', 13) }), linked.name)
+        ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => { location.hash = `#/${linked.id.startsWith('counter-') ? 'counters' : linked.id.startsWith('trap-') ? 'traps' : 'openings'}/guide/${linked.id}`; } }, h('span', { html: icon('book', 13) }), linked.name)
         : null,
       markBtn
     ].filter(Boolean)

@@ -181,7 +181,9 @@
           ]
         }
       ],
-      "gameIds": []
+      "gameIds": [
+        "witty-alien-divya"
+      ]
     },
     {
       "id": "trap-fried-liver",
@@ -243,7 +245,9 @@
           ]
         }
       ],
-      "gameIds": []
+      "gameIds": [
+        "polerio-domenico"
+      ]
     },
     {
       "id": "trap-scholars-mate",
@@ -317,7 +321,9 @@
           ]
         }
       ],
-      "gameIds": []
+      "gameIds": [
+        "ganguly-madaminov"
+      ]
     },
     {
       "id": "trap-blackburne-shilling",
@@ -377,7 +383,9 @@
           ]
         }
       ],
-      "gameIds": []
+      "gameIds": [
+        "muhlok-kostic"
+      ]
     }
   ]
 }
