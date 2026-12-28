@@ -7,6 +7,7 @@ import { parseChessComUrl } from '../chess/tcn.js';
 import { getReview } from '../chess/bot-client.js';
 import { getStockfishReview } from '../chess/sf-review.js';
 import { evalText } from '../chess/coach.js';
+import { moveAccuracy, gameRating } from '../chess/rating.js';
 import { playerBar, evalBar } from '../material.js';
 
 const VERDICT_ORDER = ['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'];
@@ -220,6 +221,7 @@ export default async function reviewView(ctx, opts = {}) {
     const v = rev.verdict;
     // Eval is always shown from your point of view, so both sides read the same.
     const myEval = mine ? rev.evalAfter : -rev.evalAfter;
+    const moveAcc = Math.round(moveAccuracy(rev.evalBefore, rev.evalAfter));
     el.className = `coach ${v.id}`;
     const parts = [
       h('span', { class: `coach-badge ${v.id}` }, v.label),
@@ -228,7 +230,7 @@ export default async function reviewView(ctx, opts = {}) {
         ' \u2014 ',
         v.label.toLowerCase(),
         mine ? null : ' (opponent)',
-        h('span', { class: 'coach-eval' }, `  \u00b7  eval ${evalText(myEval)}`)
+        h('span', { class: 'coach-eval' }, `  \u00b7  eval ${evalText(myEval)}  \u00b7  accuracy ${moveAcc}%`)
       )
     ];
     if (rev.tip) {
@@ -272,6 +274,17 @@ export default async function reviewView(ctx, opts = {}) {
     return counts;
   }
 
+  // Mean move accuracy and estimated Elo for one side, from its analysed moves.
+  function sideRating(color) {
+    const accs = [];
+    for (let i = 0; i < game.plies.length; i++) {
+      if (game.plies[i].color !== color) continue;
+      const rev = game.revs[i];
+      if (rev) accs.push(moveAccuracy(rev.evalBefore, rev.evalAfter));
+    }
+    return accs.length ? gameRating(accs) : null;
+  }
+
   function renderSummary() {
     const kids = [];
     if (game.meta) {
@@ -291,8 +304,11 @@ export default async function reviewView(ctx, opts = {}) {
     };
     for (const c of [game.myColor, game.myColor === 'w' ? 'b' : 'w']) {
       const counts = sideCounts(c);
+      const stats = sideRating(c);
       kids.push(h('div', { class: 'verdict-side' },
         h('div', { class: 'verdict-side-label' }, sideLabel(c)),
+        stats ? h('div', { class: 'verdict-side-stats tiny mono muted' },
+          `Accuracy ${stats.accuracy.toFixed(1)}% \u00b7 estimated rating ${stats.rating}`) : null,
         h('div', { class: 'verdict-counts' },
           ...VERDICT_ORDER.map((k) =>
             h('span', { class: 'verdict-count' },

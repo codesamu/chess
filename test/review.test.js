@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeTcn, parseChessComUrl } from '../public/js/chess/tcn.js';
-import { parseMoves, tidyOcrText } from '../public/js/chess/pgn.js';
+import { parseMoves, tidyOcrText, formatMoves } from '../public/js/chess/pgn.js';
 import { startingPosition, findMoveByUci, applyMove, toSan } from '../public/js/chess/engine.js';
+import { winPercent, moveAccuracy, ratingForAccuracy, gameRating } from '../public/js/chess/rating.js';
 
 test('chess.com links: analysis/game/live and daily', () => {
   assert.deepEqual(parseChessComUrl('https://www.chess.com/analysis/game/live/190815427786/analysis'), { format: 'live', id: '190815427786' });
@@ -103,6 +104,55 @@ test('parseMoves fuzzy: repairs common OCR letter and digit swaps and skips labe
 test('tidyOcrText: strips comment marks, bars and curly dashes', () => {
   const t = tidyOcrText('l. e4 e5 ; 2. Nf3 | Nc6\r\n  —  d4 0-0 _');
   assert.equal(t, '1. e4 e5 2. Nf3 Nc6\n- d4 0-0');
+});
+
+test('formatMoves: builds numbered SAN text from notated moves and round-trips', () => {
+  assert.equal(formatMoves([]), '');
+  assert.equal(
+    formatMoves([
+      { san: 'e4', color: 'w' }, { san: 'e5', color: 'b' },
+      { san: 'Nf3', color: 'w' }, { san: 'Nc6', color: 'b' },
+      { san: 'Bb5', color: 'w' }
+    ]),
+    '1. e4 e5 2. Nf3 Nc6 3. Bb5'
+  );
+  // A game that starts with Black's move gets the "1..." prefix.
+  assert.equal(formatMoves([{ san: 'e5', color: 'b' }, { san: 'Nf3', color: 'w' }]), '1... e5 2. Nf3');
+
+  const text = formatMoves([
+    { san: 'e4', color: 'w' }, { san: 'e5', color: 'b' },
+    { san: 'Nf3', color: 'w' }, { san: 'Nc6', color: 'b' },
+    { san: 'Bc4', color: 'w' }, { san: 'Bc5', color: 'b' },
+    { san: 'O-O', color: 'w' }
+  ]);
+  const r = parseMoves(text);
+  assert.equal(r.error, null);
+  assert.deepEqual(r.moves.map((m) => m.san), ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'O-O']);
+});
+
+test('rating: win% and move accuracy from evaluations', () => {
+  assert.equal(Math.round(winPercent(0)), 50);
+  assert.ok(winPercent(300) > winPercent(0));
+  assert.ok(winPercent(-300) < winPercent(0));
+  assert.ok(winPercent(99999) > 99);
+  assert.equal(moveAccuracy(50, 50), 100);
+  assert.equal(moveAccuracy(50, 80), 100); // improving is still 100
+  const small = moveAccuracy(0, 30);
+  const blunder = moveAccuracy(0, -400);
+  assert.ok(small > 80 && small <= 100);
+  assert.ok(blunder < small);
+  assert.ok(blunder >= 0);
+});
+
+test('rating: accuracy maps to a sensible estimated Elo', () => {
+  assert.ok(ratingForAccuracy(50) < ratingForAccuracy(70));
+  assert.ok(ratingForAccuracy(70) < ratingForAccuracy(90));
+  assert.ok(ratingForAccuracy(100) >= 2000);
+  assert.equal(ratingForAccuracy(0), 200);
+  assert.equal(gameRating([]), null);
+  const g = gameRating([100, 90, 80]);
+  assert.equal(g.accuracy, 90);
+  assert.equal(g.rating, Math.round(ratingForAccuracy(90) / 10) * 10);
 });
 
 test('parseMoves: every move is legal when replayed (SAN kept in step with the engine)', () => {

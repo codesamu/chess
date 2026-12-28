@@ -22,6 +22,29 @@ export function tidyOcrText(raw) {
     .join('\n');
 }
 
+// Build numbered SAN move text from a list of { san, color } moves, for the
+// review box (Notate). A normal game from White gives "1. e4 e5 2. Nf3".
+export function formatMoves(moves) {
+  const out = [];
+  let num = 1;
+  let afterWhite = false;
+  for (const m of moves || []) {
+    if (m.color === 'w') {
+      out.push(`${num}.`, m.san);
+      num++;
+      afterWhite = true;
+    } else if (!afterWhite) {
+      out.push(`${num}...`, m.san);
+      num++;
+      afterWhite = false;
+    } else {
+      out.push(m.san);
+      afterWhite = false;
+    }
+  }
+  return out.join(' ');
+}
+
 function editDistance(a, b) {
   if (a === b) return 0;
   const m = a.length;

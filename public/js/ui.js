@@ -46,6 +46,7 @@ const ICONS = {
   shield: '<path d="M12 3l8 3.5V12c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6.5z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
   games: '<rect x="3" y="5" width="18" height="15" rx="0"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 14h.01M15 14h.01M9 17h6"/>',
   sandbox: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
+  notate: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
   scan: '<path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><rect x="8" y="8" width="8" height="8"/><path d="M8 13l2.5-2.5 2 2L14 11l2 2"/>'
 };
 

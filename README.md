@@ -42,6 +42,7 @@ still needs the server, since that is where your data lives).
 | Play bot | A real built-in opponent, 6 levels from Rookie (600) to Coach (1600). Drag pieces onto a dot or click-to-move (chess.com style), promotion picker, take-back, hint, flip, resign. After each of your moves the coach says Best move / Excellent / Good / Inaccuracy / Mistake / Blunder and names the better move when there was one |
 | Review | Paste a chess.com game link (`…/analysis/game/live/<id>/analysis`) or a PGN / move list, pick the side you played, and the coach checks every move you made. Shows verdict counts (Brilliant, Best, Excellent, Good, Inaccuracy, Mistake, Blunder), a "where it went wrong" list with the better move, a step-through board with a chess.com-style badge on the destination square for every verdict (teal `!!`, green `★`, green `✓`, yellow `?!`, orange `?`, red `??`), and a "show better move" highlight with a `★` on the better square |
 | Scan moves | Upload a screenshot or photo of a typed move list (or paste/drop an image). OCR runs in your browser (Tesseract.js, vendored; the image never goes to the server), fills the editable Moves box and repairs common OCR slips (glued moves like `e4e5`, `0-0`, one-letter typos). Then **Review with Stockfish** checks every move with Stockfish 19 and shows the same verdicts, badges, eval bar, "where it went wrong" list and better-move tips as Review |
+| Notate | A free board like Sandbox, for writing down a game played on a real board: move either side's pieces in the order they were played, with Undo, Reset, Flip and the move list. No engine hints are shown while you write (no eval bar, no best moves, no mate hints). After the game, **Review with Stockfish** sends the recorded moves to the shared Stockfish review stage |
 | Clock | Mobile-first chess clock for a real board: two big tap zones stacked like a real clock (tap your highlighted clock after you move: your clock stops, gets the increment, opponent starts), presets 1+0 to 30+0, custom minutes + increment, flag detection, pause, keyboard (Space, P, R) |
 | Plan | The 500 → 1200 study plan in 4 phases with tickable checklist, weekly routine, rules, free resources |
 | Progress | Totals (streak, guides read, lines drilled, real games studied, bot games), 5-week activity grid, study-by-guide bars, recent bot games, JSON backup |
@@ -133,6 +134,8 @@ modern opening/counter library and the real games.
 - Scan moves OCR is for typed moves (screenshots, PGN viewers, score sheets typed on a phone).
   Handwriting is not read reliably. The first scan in a browser downloads the OCR engine and
   English model (about 6 MB, cached afterwards); the image never leaves the device.
+- Notate shows no evaluation while you record a game, by design: write down the moves from
+  your real board first, then press **Review with Stockfish** to see where it went wrong.
 - Design (since 2026-12-26, second pass): modern dark study app. Near-black `#0B0D11`, panel
   `#141821`, ink `#F1EFE7`, green accent `#8FC152`; Bricolage Grotesque headlines and Instrument
   Sans body, self-hosted woff2 (SIL OFL, latin subsets in `public/fonts/`). Grouped sidebar

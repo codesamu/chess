@@ -725,6 +725,7 @@ code, .mono, .num { font-family: var(--font-mono); font-size: 0.87em; letter-spa
 .moves .mv.cur .mv-mark { color: var(--accent-ink); }
 .verdict-side { display: flex; flex-direction: column; gap: 5px; }
 .verdict-side-label { font-size: 11.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.verdict-side-stats { font-size: 12px; }
 .verdict-counts { display: flex; flex-wrap: wrap; gap: 6px; }
 .verdict-count {
   display: inline-flex; align-items: center; gap: 6px;

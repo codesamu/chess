@@ -11,6 +11,7 @@ import playView from './views/play.js';
 import reviewView from './views/review.js';
 import scanView from './views/scan.js';
 import sandboxView from './views/sandbox.js';
+import notateView from './views/notate.js';
 import clockView from './views/clock.js';
 import planView from './views/plan.js';
 import progressView from './views/progress.js';
@@ -34,6 +35,7 @@ const NAV = [
       { id: 'review', label: 'Review', icon: 'target', sub: 'Check your own games move by move.' },
       { id: 'scan', label: 'Scan moves', icon: 'scan', sub: 'Upload an image of moves, OCR reads it, review with Stockfish.' },
       { id: 'sandbox', label: 'Sandbox', icon: 'sandbox', sub: 'Move any piece and see the best moves.' },
+      { id: 'notate', label: 'Notate', icon: 'notate', sub: 'Write down a real game without hints, then review it.' },
       { id: 'clock', label: 'Clock', icon: 'clock', sub: 'A big-button clock for a real board.' }
     ]
   },
@@ -58,6 +60,7 @@ const VIEWS = {
   review: reviewView,
   scan: scanView,
   sandbox: sandboxView,
+  notate: notateView,
   clock: clockView,
   plan: planView,
   progress: progressView
