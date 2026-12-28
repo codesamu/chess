@@ -134,25 +134,37 @@ test('rating: win% and move accuracy from evaluations', () => {
   assert.equal(Math.round(winPercent(0)), 50);
   assert.ok(winPercent(300) > winPercent(0));
   assert.ok(winPercent(-300) < winPercent(0));
-  assert.ok(winPercent(99999) > 99);
+  assert.ok(winPercent(99999) > 80);
   assert.equal(moveAccuracy(50, 50), 100);
   assert.equal(moveAccuracy(50, 80), 100); // improving is still 100
-  const small = moveAccuracy(0, 30);
+  const small = moveAccuracy(30, 0);
+  const medium = moveAccuracy(100, 0);
   const blunder = moveAccuracy(0, -400);
-  assert.ok(small > 80 && small <= 100);
-  assert.ok(blunder < small);
-  assert.ok(blunder >= 0);
+  assert.ok(small > 80 && small < 95);
+  assert.ok(medium < small && medium > 40);
+  assert.ok(blunder < medium && blunder >= 0);
 });
 
-test('rating: accuracy maps to a sensible estimated Elo', () => {
+test('rating: accuracy maps to a chess.com-like estimated Elo', () => {
   assert.ok(ratingForAccuracy(50) < ratingForAccuracy(70));
   assert.ok(ratingForAccuracy(70) < ratingForAccuracy(90));
-  assert.ok(ratingForAccuracy(100) >= 2000);
   assert.equal(ratingForAccuracy(0), 200);
+  assert.equal(ratingForAccuracy(100), 3200);
+  // Chess.com average accuracy by rating: 69% ~ 400, 75.7% ~ 1000, 84% ~ 2000.
+  assert.ok(Math.abs(ratingForAccuracy(75.7) - 1000) <= 20);
+  assert.ok(Math.abs(ratingForAccuracy(69) - 400) <= 20);
+  assert.ok(ratingForAccuracy(84) > 1900 && ratingForAccuracy(84) < 2100);
   assert.equal(gameRating([]), null);
+  // Harmonic mean: one bad move pulls the game down, it is not averaged away.
+  const clean = gameRating([95, 95, 95, 95, 95]);
+  const oneBad = gameRating([100, 100, 100, 100, 20]);
+  assert.equal(clean.accuracy, 95);
+  assert.equal(clean.rating, 2900);
+  assert.ok(oneBad.accuracy < clean.accuracy - 10);
+  assert.ok(oneBad.rating < clean.rating - 200);
   const g = gameRating([100, 90, 80]);
-  assert.equal(g.accuracy, 90);
-  assert.equal(g.rating, Math.round(ratingForAccuracy(90) / 10) * 10);
+  assert.equal(g.accuracy, 89.3);
+  assert.equal(g.rating, Math.round(ratingForAccuracy(g.accuracy) / 10) * 10);
 });
 
 test('parseMoves: every move is legal when replayed (SAN kept in step with the engine)', () => {

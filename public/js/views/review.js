@@ -4,7 +4,6 @@ import { Board } from '../board.js';
 import { startingPosition, cloneState, applyMove, findMoveByUci, toSan, uciOf } from '../chess/engine.js';
 import { parseMoves } from '../chess/pgn.js';
 import { parseChessComUrl } from '../chess/tcn.js';
-import { getReview } from '../chess/bot-client.js';
 import { getStockfishReview } from '../chess/sf-review.js';
 import { evalText } from '../chess/coach.js';
 import { moveAccuracy, gameRating } from '../chess/rating.js';
@@ -48,9 +47,10 @@ function buildStates(plies) {
 // the move box and start the review.
 export default async function reviewView(ctx, opts = {}) {
   const sfMode = Boolean(opts && opts.stockfish);
-  const askReview = sfMode
-    ? (fen, uci) => getStockfishReview(fen, uci)
-    : (fen, uci) => getReview(fen, uci, 3);
+  // Stockfish for every review (it falls back to the app's own engine when it
+  // cannot load). The accuracy and rating are only as good as the evals: the
+  // old depth-3 JavaScript coach missed errors that Stockfish sees.
+  const askReview = (fen, uci) => getStockfishReview(fen, uci);
   let fallbackWarned = false;
   let generation = 0;
   let destroyed = false;
@@ -494,7 +494,7 @@ export default async function reviewView(ctx, opts = {}) {
         rev = null;
       }
       if (gen !== generation || destroyed || game.plies !== parsed.moves) return;
-      if (sfMode && rev && rev.engine !== 'stockfish' && !fallbackWarned) {
+      if (rev && rev.engine !== 'stockfish' && !fallbackWarned) {
         fallbackWarned = true;
         game.warning = [game.warning, 'Stockfish could not load in this browser. The built-in JavaScript engine checked the moves instead.'].filter(Boolean).join(' ');
       }
@@ -522,7 +522,7 @@ export default async function reviewView(ctx, opts = {}) {
       h('div', { class: 'row' }, analyseBtn),
       h('p', { class: 'tiny muted' }, sfMode
         ? 'Engine: Stockfish 19 (WASM) in a Web Worker. It runs in your browser and each position takes about a third of a second.'
-        : 'Engine: the app\u2019s own JavaScript chess engine (bot.js \u2014 alpha-beta search with a piece-square evaluation) runs in a Web Worker at depth 3. It is not Stockfish and not an external service.'),
+        : 'Engine: Stockfish 19 (WASM) in a Web Worker. It runs in your browser and each position takes about a third of a second. If it cannot load, the app\u2019s own JavaScript engine checks the moves instead.'),
       errorEl
     ),
     resultHost

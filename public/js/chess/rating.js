@@ -1,33 +1,56 @@
 // Accuracy and estimated Elo for a reviewed game, chess.com style.
 // Pure: no I/O, so node:test pins it down directly.
+//
+// Chess.com's CAPS2 is not public. These constants come from a model fitted to
+// chess.com's own Game Review accuracies (Wazir, 56 games, 4.1 points mean
+// error), which itself follows lichess's published two-step formula. The key
+// parts: eval -> winning chance with a flat S-curve, each move scored by the
+// winning chance it gave up, and a game scored by the harmonic mean of its
+// moves (with a floor per move) so one blunder is not hidden by many good moves.
+
+const WIN_SLOPE = 0.0015625;
+const ACC_DECAY = 0.1124375;
+const ACC_BONUS = 0.484375;
+const ACC_FLOOR = 24.75; // a bad move still scores at least this when averaged
 
 // Chance of winning (0..100) from an evaluation in centipawns, for the side
-// the score belongs to. Same logistic curve lichess uses; mate scores clamp.
+// the score belongs to. Clamped at +/- 1000 cp like lichess and Wazir.
 export function winPercent(cp) {
-  const c = Math.max(-10000, Math.min(10000, Number(cp) || 0));
-  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
+  const c = Math.max(-1000, Math.min(1000, Number(cp) || 0));
+  return 50 + 50 * (2 / (1 + Math.exp(-WIN_SLOPE * c)) - 1);
 }
 
 // Accuracy of one move (0..100) from the evaluation before and after it, both
-// from the mover's point of view, using chess.com's win-probability formula.
+// from the mover's point of view.
 export function moveAccuracy(evalBefore, evalAfter) {
   const drop = winPercent(evalBefore) - winPercent(evalAfter);
   if (drop <= 0) return 100;
-  const acc = 103.1668 * Math.exp(-0.04354 * drop) - 3.1669;
+  const acc = 103.1668 * Math.exp(-ACC_DECAY * drop) - 3.1669 + ACC_BONUS;
   return Math.max(0, Math.min(100, acc));
 }
 
-// Accuracy (0..100) -> estimated Elo. A rough anchor table: 50% is about a
-// beginner, 80% a strong club player, 100% near-perfect play. Linear between
-// the anchors and linear extrapolation below 40%.
+// Accuracy (0..100) -> estimated Elo. Anchors are chess.com's own average
+// accuracy by rating (Kaufman's study of chess.com rapid games and the tables
+// from chessrank / kingchess): about 400 at 69%, 1000 at 75.7%, 1600 at 80.5%,
+// 2000 at 84%, 2400 at 89%. Linear between the anchors.
 const RATING_ANCHORS = [
-  [40, 400],
-  [50, 600],
-  [60, 850],
-  [70, 1150],
-  [80, 1500],
-  [90, 1900],
-  [100, 2400]
+  [60, 200],
+  [65, 300],
+  [69, 400],
+  [70, 600],
+  [72, 800],
+  [74, 900],
+  [75.7, 1000],
+  [77, 1250],
+  [78, 1400],
+  [80.5, 1600],
+  [82, 1800],
+  [84, 2000],
+  [86, 2200],
+  [89, 2400],
+  [92, 2650],
+  [95, 2900],
+  [100, 3200]
 ];
 
 export function ratingForAccuracy(accuracy) {
@@ -41,13 +64,15 @@ export function ratingForAccuracy(accuracy) {
 }
 
 // accuracies: list of per-move accuracies. Returns null when empty, else the
-// mean accuracy and the estimated Elo, rounded to the nearest 10.
+// game accuracy (harmonic mean, each move floored at 24.75) and the estimated
+// Elo rounded to the nearest 10. The harmonic mean makes bad moves count.
 export function gameRating(accuracies) {
   const list = (accuracies || []).filter((n) => Number.isFinite(n));
   if (!list.length) return null;
-  const mean = list.reduce((s, n) => s + n, 0) / list.length;
+  const inv = list.reduce((s, n) => s + 1 / Math.max(n, ACC_FLOOR), 0);
+  const accuracy = Math.round((list.length / inv) * 10) / 10;
   return {
-    accuracy: Math.round(mean * 10) / 10,
-    rating: Math.round(ratingForAccuracy(mean) / 10) * 10
+    accuracy,
+    rating: Math.round(ratingForAccuracy(accuracy) / 10) * 10
   };
 }

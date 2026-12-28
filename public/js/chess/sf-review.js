@@ -4,7 +4,7 @@
 // Inaccuracy / Mistake / Blunder) and the move that was better.
 // If Stockfish cannot load, the caller's normal JavaScript review runs instead.
 
-import { parseFen, findMoveByUci, toSan } from './engine.js';
+import { parseFen, findMoveByUci, toSan, applyMove, cloneState, toFen } from './engine.js';
 import { isSacrifice, verdictFor, mateIn } from './coach.js';
 import { stockfishTopMoves } from './stockfish.js';
 
@@ -27,12 +27,22 @@ export async function stockfishReview(fen, uci, opts = {}) {
   const worstTop = sf[sf.length - 1];
   const isBest = best.uci === uci;
 
-  // When the played move is not in the top list its exact score is unknown, so
-  // the loss is at least the gap to the last move Stockfish did show.
-  const cpLoss = played
-    ? Math.max(0, best.score - played.score)
-    : Math.max(100, best.score - worstTop.score);
-  const playedScore = played ? played.score : Math.min(worstTop.score, best.score - cpLoss);
+  // When the played move is not in the top list, ask Stockfish for the
+  // position after it: its score for the opponent, negated, is the mover's
+  // score. A blunder then gets its real value instead of the gap to the
+  // worst top move (which hid large losses).
+  let playedScore = played ? played.score : null;
+  if (playedScore == null) {
+    const after = cloneState(state);
+    applyMove(after, move);
+    const reply = await stockfishTopMoves(toFen(after), { limit: 1, movetime });
+    if (reply && reply.length) playedScore = -reply[0].score;
+  }
+  if (playedScore == null) {
+    // Still no answer: fall back to the gap to the last move Stockfish showed.
+    playedScore = Math.min(worstTop.score, best.score - 100);
+  }
+  const cpLoss = Math.max(0, best.score - playedScore);
 
   let verdict = verdictFor(isBest, cpLoss);
   if (verdict.id === 'best' && playedScore >= 150 && isSacrifice(state, move)) {
