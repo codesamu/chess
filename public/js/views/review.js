@@ -221,7 +221,7 @@ export default async function reviewView(ctx, opts = {}) {
     const v = rev.verdict;
     // Eval is always shown from your point of view, so both sides read the same.
     const myEval = mine ? rev.evalAfter : -rev.evalAfter;
-    const moveAcc = Math.round(moveAccuracy(rev.evalBefore, rev.evalAfter));
+    const moveAcc = Math.round(moveAccuracy(rev.evalBefore, rev.evalAfter, v.id));
     el.className = `coach ${v.id}`;
     const parts = [
       h('span', { class: `coach-badge ${v.id}` }, v.label),
@@ -277,12 +277,16 @@ export default async function reviewView(ctx, opts = {}) {
   // Mean move accuracy and estimated Elo for one side, from its analysed moves.
   function sideRating(color) {
     const accs = [];
+    const verdicts = [];
     for (let i = 0; i < game.plies.length; i++) {
       if (game.plies[i].color !== color) continue;
       const rev = game.revs[i];
-      if (rev) accs.push(moveAccuracy(rev.evalBefore, rev.evalAfter));
+      if (rev) {
+        accs.push(moveAccuracy(rev.evalBefore, rev.evalAfter, rev.verdict.id));
+        verdicts.push(rev.verdict.id);
+      }
     }
-    return accs.length ? gameRating(accs) : null;
+    return accs.length ? gameRating(accs, verdicts) : null;
   }
 
   function renderSummary() {
@@ -319,6 +323,8 @@ export default async function reviewView(ctx, opts = {}) {
         )
       ));
     }
+    kids.push(h('p', { class: 'tiny muted' },
+      'A blunder caps its move at 15%, a mistake at 45%, an inaccuracy at 75%. Each blunder also takes 5 points off the game accuracy.'));
     if (game.status !== 'done') {
       kids.push(h('p', { class: 'tiny muted' }, `Looking at the moves (${game.done} of ${game.total})...`));
       stage.summaryHost.replaceChildren(...kids);

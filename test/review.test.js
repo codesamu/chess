@@ -167,6 +167,30 @@ test('rating: accuracy maps to a chess.com-like estimated Elo', () => {
   assert.equal(g.rating, Math.round(ratingForAccuracy(g.accuracy) / 10) * 10);
 });
 
+test('rating: a blunder always hurts, even in a decided position', () => {
+  // A blunder in a lost position has little win% to lose, so the eval alone
+  // would still score it high. The verdict caps it.
+  const raw = moveAccuracy(-500, -800);
+  assert.ok(raw > 20);
+  assert.equal(moveAccuracy(-500, -800, 'blunder'), 15);
+  assert.ok(moveAccuracy(-500, -800, 'mistake') <= 45);
+  // A 150 cp slip from an equal position scores above the mistake cap alone.
+  assert.ok(moveAccuracy(0, -150) > 45);
+  assert.equal(moveAccuracy(0, -150, 'mistake'), 45);
+  assert.ok(moveAccuracy(0, -30, 'inaccuracy') <= 75);
+  // A good move is untouched by a good verdict.
+  assert.equal(moveAccuracy(50, 70, 'best'), 100);
+
+  // A beginner game: 25 clean moves and 5 blunders is not 90%.
+  const accs = [...Array(25).fill(98), ...Array(5).fill(moveAccuracy(-500, -800, 'blunder'))];
+  const verdicts = [...Array(25).fill('good'), ...Array(5).fill('blunder')];
+  const bad = gameRating(accs, verdicts);
+  assert.ok(bad.accuracy < 35, `expected a low accuracy, got ${bad.accuracy}`);
+  assert.equal(bad.rating, 200);
+  // Without verdicts the old numbers stay, so the formula is still the same.
+  assert.equal(gameRating([100, 100, 100, 100, 20]).accuracy, 55.6);
+});
+
 test('parseMoves: every move is legal when replayed (SAN kept in step with the engine)', () => {
   const r = parseMoves('1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3');
   assert.equal(r.error, null);
